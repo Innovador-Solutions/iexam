@@ -1,0 +1,47 @@
+# 10 — Development Roadmap & Risk Register
+
+## 1. Phases
+
+Adapted from brief §47; the main change is that a **walking skeleton of the exam engine plus a 10k load spike
+is pulled into Phase 2** (R-19). That risk should not wait until Phase 10.
+
+| Phase | Scope | Exit criteria (demonstrable) |
+|-------|-------|------------------------------|
+| **1** Requirements & architecture | This pack | Your approval + answers to open questions |
+| **2** Foundation + engine spike | Solution skeleton, CI, Docker dev env (SQL Server, Redis, Azurite, Mailpit), schemas & migrations, Identity (staff + platform admin + MFA), RBAC/scopes, tenant context + query filters + RLS, audit, settings, outbox, Hangfire. **Spike:** minimal attempt/answers/submit endpoints + k6 Scenario C/D at 10k on a staging SKU | Isolation test suite green; audit for all Phase-2 actions; spike report with measured P95 |
+| **3** Academic & students | Institutions, campuses, centers, courses/versions/semesters/subjects, students, photos, Excel student import | Acceptance §50 Academic + Student (registration) |
+| **4** Question bank | 3 question types, versions/workflow, images, Excel templates (with samples & instructions), import preview, error report | Acceptance §50 Question Bank |
+| **5** Examinations | Papers (Modular/Semester-End, Fixed/Pool), distribution editor, availability validation, approval workflow, snapshot, scheduling, sittings, registrations & approvals, retakes | Acceptance §50 Examination |
+| **6** Credentials, admit cards, attendance | Password generation & delivery (Email, WhatsApp, slips), admit-card PDF + signed QR, scanner UI, attendance, manual override | Acceptance §50 Attendance + Student credentials |
+| **7** Exam engine | Full candidate SPA, randomization, timer, autosave/journal, review, submit, sweeper, reconnect, sessions, incidents, extensions | Acceptance §50 Examination Engine |
+| **8** Results | Scoring, policies, grade bands, release, result cards, notifications, result exports | Acceptance §50 Results |
+| **9** Dashboards & monitoring | Role dashboards, real-time monitor, reports, async exports, item analysis | Dashboards per §30/§31 |
+| **10** Hardening & go-live | Security testing (ASVS, pen-test), full load suite A–H, chaos, DR drill, documentation & role manuals | Acceptance §50 Security + Performance |
+
+Each phase ends with: what was built, architecture decisions, DB changes, source, install steps, test cases,
+validation steps, completed/pending requirement list (brief §51).
+
+## 2. Risk register
+
+| # | Risk | Likelihood | Impact | Mitigation |
+|---|------|-----------|--------|------------|
+| 1 | Autosave write throughput / latch contention at 10k | M | H | Lean SP + batching; early spike (Phase 2); In-Memory OLTP fallback; SKU scale-up |
+| 2 | Center connectivity failures on exam day | H | H | Client journal, offline indicator, incident suspend/extend, center readiness checklist & bandwidth test page; (offline server future — Q-04) |
+| 3 | Insufficient question bank for Pool mode | H | M | Availability validation with pool factor; bank coverage reports per subject/difficulty |
+| 4 | Question/paper leakage before exam | M | H | Least-privilege Setter/Checker scopes, no paper content before start, SAS-scoped images, audit of every bank/key read |
+| 5 | Cross-tenant data exposure bug | L | H | 4-layer isolation, RLS, automated isolation suite in CI, pen-test |
+| 6 | Credential leakage (shared passwords at centers) | M | M | Attendance + photo check before start, single session, per-candidate passwords, short validity |
+| 7 | WhatsApp template approval / Meta verification delays | M | M | Start Meta onboarding now (Q-17); email + slips cover go-live |
+| 8 | Email provider throttling at result time | M | L | Queue with rate-aware dispatch; result available on portal regardless |
+| 9 | Third-party licensing (QuestPDF revenue threshold; MUI X Pro features) | M | L | Use MIT-only MUI X community features; confirm Q-16 |
+| 10 | Scope size (25 modules) vs schedule | H | H | Phased delivery with acceptance gates; prioritise the exam-day critical path |
+| 11 | Clock/timezone errors in windows | L | H | UTC storage, `TimeProvider` tests incl. DST-free PKT and boundary cases |
+| 12 | Incorrect scoring (keys, partial policies) | L | H | Property tests, independent scoring oracle in load tests, key-correction & re-score workflow |
+| 13 | Insider abuse by privileged users | L | H | SoD rules, two-person rule for Super Admin grants & overrides, immutable hash-chained audit, alerts |
+| 14 | Regional Azure outage during exam | L | H | Failover group, journal replay, incident procedure |
+| 15 | Under-provisioned production vs test | M | H | Staging = production SKU for load tests; scheduled scale-up runbook; synthetic probes |
+
+## 3. Requirements traceability
+
+From Phase 2 onwards `docs/traceability.md` maps every brief §50 acceptance item → requirement ID → tests
+(unit/integration/e2e/load) → status, and is updated at the end of every phase.

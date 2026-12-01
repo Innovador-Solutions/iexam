@@ -1,0 +1,40 @@
+# iExam — Phase 1: Requirements & Architecture Pack
+
+Enterprise multi-tenant Examination Management & Online Assessment Platform for a Board of Examination,
+its institutions and campuses, designed for **≥ 10,000 concurrent candidates**.
+
+> Status: **DRAFT — awaiting approval before Phase 2 (Database & Backend Foundation).**
+
+## Contents
+
+| # | Document | Covers (Master Prompt §51 items) |
+|---|----------|----------------------------------|
+| 00 | [Decisions & Clarifications](00-decisions-and-clarifications.md) | Confirmed decisions, assumptions, **open questions needing your answer** (17) |
+| 01 | [Requirements Specification](01-requirements.md) | Functional & non-functional requirements, conflicts found in the brief |
+| 02 | [System Architecture](02-architecture.md) | Recommended architecture (1), technology choices, solution layout |
+| 03 | [Data Model & ERD](03-data-model.md) | ERD (2), entity list & relationships (3) |
+| 04 | [Security & Multi-Tenancy](04-security-and-tenancy.md) | Multi-tenant security architecture (4), role/permission matrix (5) |
+| 05 | [Examination Lifecycle & State Machines](05-lifecycle-and-state-machines.md) | Lifecycle (6), exam state machine (7), candidate state machine (8) |
+| 06 | [Examination Engine](06-exam-engine.md) | Randomization (9), autosave (10), server-authoritative timer (11), expiry policies |
+| 07 | [Results & Marking](07-results-and-marking.md) | Result calculation (12), distribution/rounding algorithm, grades, retakes |
+| 08 | [Performance & Load Testing](08-performance.md) | 10,000-candidate architecture (13), capacity model, load-test plan |
+| 09 | [Deployment, Backup & DR](09-deployment-and-dr.md) | Deployment architecture (14), backup, RPO/RTO |
+| 10 | [Roadmap & Risks](10-roadmap-and-risks.md) | Development phases (15), risks & mitigations (16) |
+
+Architecture Decision Records live in [`adr/`](adr/).
+
+## Confirmed stakeholder decisions (2026-12-01)
+
+| Topic | Decision |
+|-------|----------|
+| Frontend | React + TypeScript SPA(s) |
+| Hosting | Azure, kept portable (containers, provider abstractions) |
+| Exam venue | Supervised exam centers only; QR attendance (PRESENT) required before start |
+| Paper model | Both **Fixed-shuffled** and **Per-candidate pool** — chosen per examination |
+| Result release | Board setting per examination: *Immediate* (default) or *Held until release* |
+| Tenancy | Single Board; Institutions (with Campuses) are tenants |
+| Credential/notification channels | Email, WhatsApp (Meta Cloud API direct), printed slips via institution |
+| Language | English UI; Unicode (incl. Urdu RTL) question content; PKT display time zone |
+| Grading | PASS/FAIL always; optional Board-defined grade bands |
+| Retakes | Configurable max attempts & result-selection policy |
+| Phase 1 output | Markdown in repo (this folder) |
