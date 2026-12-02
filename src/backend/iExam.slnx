@@ -11,9 +11,11 @@
     <Project Path="Hosts/iExam.Hosts.Worker/iExam.Hosts.Worker.csproj" />
   </Folder>
   <Folder Name="/Modules/">
+    <Project Path="Modules/iExam.Modules.Academic/iExam.Modules.Academic.csproj" />
     <Project Path="Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
     <Project Path="Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
     <Project Path="Modules/iExam.Modules.Organization/iExam.Modules.Organization.csproj" />
+    <Project Path="Modules/iExam.Modules.Registration/iExam.Modules.Registration.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/iExam.Tests.Unit/iExam.Tests.Unit.csproj" />

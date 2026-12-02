@@ -1,10 +1,13 @@
 using iExam.Infrastructure.Audit;
 using iExam.Infrastructure.Execution;
+using iExam.Infrastructure.Files;
 using iExam.Infrastructure.Persistence;
 using iExam.Infrastructure.Persistence.Interceptors;
+using iExam.Infrastructure.Security;
 using iExam.SharedKernel.Multitenancy;
 using iExam.SharedKernel.Time;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace iExam.Infrastructure;
@@ -17,10 +20,21 @@ public static class DependencyInjection
     /// HTTP-bound <see cref="ITenantContext"/> / <see cref="IExecutionContext"/> on top.
     /// </summary>
     public static IServiceCollection AddInfrastructure(
-        this IServiceCollection services, string connectionString, string? migrationsAssembly = null)
+        this IServiceCollection services, string connectionString,
+        string? migrationsAssembly = null, IConfiguration? configuration = null)
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();
+
+        var piiOptions = new PiiProtectorOptions();
+        configuration?.GetSection(PiiProtectorOptions.SectionName).Bind(piiOptions);
+        services.AddSingleton(piiOptions);
+        services.AddSingleton<IPiiProtector, PiiProtector>();
+
+        var fileOptions = new LocalFileStoreOptions();
+        configuration?.GetSection(LocalFileStoreOptions.SectionName).Bind(fileOptions);
+        services.AddSingleton(fileOptions);
+        services.AddSingleton<IFileStore, LocalFileStore>();
 
         // Safe defaults; replaced per request by the host's HTTP-scoped implementations.
         services.AddScoped<ITenantContext>(_ => EmptyTenantContext.Instance);

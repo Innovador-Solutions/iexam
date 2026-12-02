@@ -2,9 +2,11 @@ using System.Text;
 using iExam.Hosts.Migrator;
 using iExam.Infrastructure;
 using iExam.Infrastructure.Persistence;
+using iExam.Modules.Academic;
 using iExam.Modules.Delivery;
 using iExam.Modules.Identity;
 using iExam.Modules.Organization;
+using iExam.Modules.Registration;
 using iExam.SharedKernel.Multitenancy;
 using iExam.Web.Context;
 using Microsoft.Data.SqlClient;
@@ -21,11 +23,14 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? Environment.GetEnvironmentVariable("IEXAM_CONNECTION")
     ?? throw new InvalidOperationException("No connection string configured (ConnectionStrings:Default or IEXAM_CONNECTION).");
 
-builder.Services.AddInfrastructure(connectionString, migrationsAssembly: typeof(Program).Assembly.GetName().Name);
+builder.Services.AddInfrastructure(connectionString,
+    migrationsAssembly: typeof(Program).Assembly.GetName().Name, configuration: builder.Configuration);
 // The migrator/seeder runs Board-scoped so it bypasses tenant query filters and RLS.
 builder.Services.AddScoped<ITenantContext, SystemTenantContext>();
 builder.Services.AddIdentityModule();
 builder.Services.AddOrganizationModule();
+builder.Services.AddAcademicModule();
+builder.Services.AddRegistrationModule();
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
 
 using var host = builder.Build();

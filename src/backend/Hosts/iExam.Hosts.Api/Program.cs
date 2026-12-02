@@ -2,8 +2,10 @@ using iExam.Hosts.Api;
 using iExam.Hosts.Api.Endpoints;
 using iExam.Infrastructure;
 using iExam.Infrastructure.Execution;
+using iExam.Modules.Academic;
 using iExam.Modules.Identity;
 using iExam.Modules.Organization;
+using iExam.Modules.Registration;
 using iExam.SharedKernel.Multitenancy;
 using iExam.Web.Context;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -17,9 +19,11 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? Environment.GetEnvironmentVariable("IEXAM_CONNECTION")
     ?? throw new InvalidOperationException("No connection string configured.");
 
-builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddInfrastructure(connectionString, configuration: builder.Configuration);
 builder.Services.AddIdentityModule();
 builder.Services.AddOrganizationModule();
+builder.Services.AddAcademicModule();
+builder.Services.AddRegistrationModule();
 
 // HTTP-scoped tenant/execution context derived from the authenticated principal (override Infrastructure defaults).
 builder.Services.AddHttpContextAccessor();
@@ -46,6 +50,8 @@ app.MapScalarApiReference();
 
 app.MapAuthEndpoints();
 app.MapOrganizationEndpoints();
+app.MapAcademicEndpoints();
+app.MapEnrollmentEndpoints();
 
 app.Run();
 

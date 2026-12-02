@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using iExam.Infrastructure.Audit;
+using iExam.Infrastructure.Files;
 using iExam.Infrastructure.Identity;
 using iExam.Infrastructure.Outbox;
 using iExam.Infrastructure.Persistence.Platform;
@@ -28,6 +29,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
     public DbSet<TenantSetting> TenantSettings => Set<TenantSetting>();
+    public DbSet<FileObject> FileObjects => Set<FileObject>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -225,6 +227,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.Property(x => x.Key).HasMaxLength(120);
             e.Property(x => x.Value).HasColumnType("nvarchar(max)");
             e.HasIndex(x => new { x.InstitutionId, x.Category, x.Key }).IsUnique();
+        });
+
+        b.Entity<FileObject>(e =>
+        {
+            e.ToTable("FileObjects", "cfg");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).UseIdentityColumn();
+            e.HasAlternateKey(x => x.PublicId);
+            e.Property(x => x.Container).HasMaxLength(100);
+            e.Property(x => x.StorageKey).HasMaxLength(256);
+            e.Property(x => x.ContentType).HasMaxLength(100);
+            e.Property(x => x.Sha256).HasMaxLength(64);
+            e.HasIndex(x => new { x.Container, x.StorageKey });
         });
     }
 }

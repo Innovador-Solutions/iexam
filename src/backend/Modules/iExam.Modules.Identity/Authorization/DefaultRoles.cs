@@ -44,14 +44,15 @@ public static class DefaultRoles
         new(ExamRegistrar, "Exam Registrar", RoleLevel.Board,
         [
             VenuesManage, ExaminationsSchedule, ExaminationsPublish, ExaminationsCancel, SittingsSetTime,
-            StudentsCreate, RegistrationsApprove, RegistrationsReject,
+            StudentsCreate, RegistrationsApprove, RegistrationsReject, EnrollmentsApprove,
+            EligibilityGenerate, EligibilityView,
             CredentialsGenerate, CredentialsResend, AdmitCardsGenerate, AdmitCardsDownload,
             AttendanceScan, AttendanceManualOverride, ReportsView, ResultsView, ResultsExport
         ]),
         new(ExamController, "Exam Controller", RoleLevel.Board,
         [
             SittingsSetTime, MonitoringView, IncidentsManage, TimeExtend, AttemptsReopen, AttemptsDisqualify,
-            AttendanceScan, AttendanceManualOverride,
+            AttendanceScan, AttendanceManualOverride, EligibilityGenerate, EligibilityView,
             ResultsView, ResultsRelease, ResultsWithhold, ResultsExport, ResultsOverride,
             ExaminationsOverrideParams, ReportsView
         ]),
@@ -67,11 +68,13 @@ public static class DefaultRoles
         new(InstitutionAdministrator, "Institution Administrator", RoleLevel.Institution,
         [
             UsersManage, InstitutionProfileManage, StudentsCreate, StudentsImport,
-            RegistrationsSubmit, AdmitCardsDownload, ResultsView, ResultsExport, ReportsView
+            RegistrationsSubmit, EnrollmentsCreate, EnrollmentsSubmit, DocumentsUpload, DocumentsVerify,
+            AcademicMasterVerify, AdmitCardsDownload, ResultsView, ResultsExport, ReportsView
         ]),
         new(Factotum, "Factotum / Institution Representative", RoleLevel.Institution,
         [
             StudentsCreate, StudentsImport, RegistrationsSubmit,
+            EnrollmentsCreate, EnrollmentsSubmit, DocumentsUpload, DocumentsVerify, AcademicMasterVerify,
             AdmitCardsDownload, ResultsView, ResultsExport, ReportsView
         ])
     ];

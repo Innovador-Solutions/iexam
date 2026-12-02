@@ -47,9 +47,17 @@ public static class Permissions
     public const string ExaminationsOverrideParams = "examinations.override-params";
     public const string SittingsSetTime = "sittings.set-time";
 
-    // Students & registration
+    // Students, enrollment & registration
     public const string StudentsCreate = "students.create";
     public const string StudentsImport = "students.import";
+    public const string EnrollmentsCreate = "enrollments.create";
+    public const string EnrollmentsSubmit = "enrollments.submit";
+    public const string EnrollmentsApprove = "enrollments.approve";
+    public const string DocumentsUpload = "documents.upload";
+    public const string DocumentsVerify = "documents.verify";
+    public const string AcademicMasterVerify = "academic.master.verify";
+    public const string EligibilityGenerate = "eligibility.generate";
+    public const string EligibilityView = "eligibility.view";
     public const string RegistrationsSubmit = "registrations.submit";
     public const string RegistrationsApprove = "registrations.approve";
     public const string RegistrationsReject = "registrations.reject";
@@ -88,6 +96,8 @@ public static class Permissions
         PapersCreate, PapersSubmit, PapersReview, PapersApprove, PapersReject,
         ExaminationsSchedule, ExaminationsPublish, ExaminationsCancel, ExaminationsOverrideParams, SittingsSetTime,
         StudentsCreate, StudentsImport, RegistrationsSubmit, RegistrationsApprove, RegistrationsReject,
+        EnrollmentsCreate, EnrollmentsSubmit, EnrollmentsApprove, DocumentsUpload, DocumentsVerify,
+        AcademicMasterVerify, EligibilityGenerate, EligibilityView,
         CredentialsGenerate, CredentialsResend, AdmitCardsGenerate, AdmitCardsDownload,
         AttendanceScan, AttendanceManualOverride,
         MonitoringView, IncidentsManage, TimeExtend, AttemptsReopen, AttemptsDisqualify,
