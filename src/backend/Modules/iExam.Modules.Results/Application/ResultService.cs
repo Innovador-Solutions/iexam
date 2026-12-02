@@ -20,8 +20,7 @@ public sealed class ResultService(ResultsConnectionFactory connectionFactory)
 {
     public async Task<Result<ResultView>> SubmitAndScoreAsync(long registrationId, long attemptId, byte reason, CancellationToken ct)
     {
-        await using var conn = connectionFactory.Create();
-        await conn.OpenAsync(ct);
+        await using var conn = await connectionFactory.OpenAsync(ct);
         await using var tx = (SqlTransaction)await conn.BeginTransactionAsync(ct);
 
         var owner = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
@@ -51,8 +50,7 @@ public sealed class ResultService(ResultsConnectionFactory connectionFactory)
     /// <summary>Scores an already-finalized attempt that has no current result yet (Worker drain for auto-submits).</summary>
     public async Task<Result<ResultView>> ScoreExistingAsync(long attemptId, CancellationToken ct)
     {
-        await using var conn = connectionFactory.Create();
-        await conn.OpenAsync(ct);
+        await using var conn = await connectionFactory.OpenAsync(ct);
         await using var tx = (SqlTransaction)await conn.BeginTransactionAsync(ct);
 
         var existing = await ReadExistingAsync(conn, tx, attemptId, ct);

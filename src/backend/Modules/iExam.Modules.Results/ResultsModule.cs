@@ -1,6 +1,7 @@
 using iExam.Infrastructure.Persistence;
 using iExam.Modules.Results.Application;
 using iExam.Modules.Results.Domain;
+using iExam.SharedKernel.Multitenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +14,7 @@ public static class ResultsModule
     public static IServiceCollection AddResultsCore(this IServiceCollection services, string connectionString)
     {
         ModelRegistry.Register(typeof(ResultsModule).Assembly);
-        services.AddSingleton(new ResultsConnectionFactory(connectionString));
+        services.AddScoped(sp => new ResultsConnectionFactory(connectionString, sp.GetRequiredService<ITenantContext>()));
         services.AddScoped<ResultService>();
         return services;
     }

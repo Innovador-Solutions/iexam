@@ -24,7 +24,7 @@ public sealed class RealDeliveryService(
 {
     public async Task<Result<LoginResponse>> LoginAsync(RealLoginRequest request, CancellationToken ct)
     {
-        await using var conn = connectionFactory.Create();
+        await using var conn = await connectionFactory.OpenAsync(ct);
 
         // Examination must be live for exam login; the start procedure enforces the precise window.
         var examId = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
@@ -66,7 +66,7 @@ public sealed class RealDeliveryService(
 
     public async Task<Result<StartResponse>> StartAsync(long registrationId, CancellationToken ct)
     {
-        await using var conn = connectionFactory.Create();
+        await using var conn = await connectionFactory.OpenAsync(ct);
         try
         {
             return await conn.QuerySingleAsync<StartResponse>(new CommandDefinition(
@@ -89,7 +89,7 @@ public sealed class RealDeliveryService(
 
     public async Task<Result<SubmitResponse>> SubmitAsync(long registrationId, long attemptId, byte reason, CancellationToken ct)
     {
-        await using var conn = connectionFactory.Create();
+        await using var conn = await connectionFactory.OpenAsync(ct);
         var owner = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
             "SELECT RegistrationId FROM dlv.Attempts WHERE Id = @attemptId",
             new { attemptId }, cancellationToken: ct));

@@ -2,6 +2,7 @@ using System.Security.Claims;
 using iExam.Infrastructure.Identity;
 using iExam.Infrastructure.Persistence;
 using iExam.Modules.Identity.Authorization;
+using iExam.Web.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -53,7 +54,7 @@ public static class AuthEndpoints
             await http.SignInAsync(AuthSchemes.Staff, new ClaimsPrincipal(identity),
                 new AuthenticationProperties { IsPersistent = false });
             return Results.NoContent();
-        });
+        }).RequireRateLimiting(RateLimiting.LoginPolicy);
 
         staff.MapPost("/logout", async (HttpContext http) =>
         {
@@ -97,6 +98,6 @@ public static class AuthEndpoints
             await http.SignInAsync(AuthSchemes.PlatformAdmin, new ClaimsPrincipal(identity),
                 new AuthenticationProperties { IsPersistent = false });
             return Results.NoContent();
-        });
+        }).RequireRateLimiting(RateLimiting.LoginPolicy);
     }
 }

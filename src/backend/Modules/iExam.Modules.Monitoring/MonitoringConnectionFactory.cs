@@ -1,8 +1,11 @@
+using iExam.Infrastructure.Multitenancy;
+using iExam.SharedKernel.Multitenancy;
 using Microsoft.Data.SqlClient;
 
 namespace iExam.Modules.Monitoring;
 
-public sealed class MonitoringConnectionFactory(string connectionString)
+/// <summary>Opens Dapper connections with the caller's tenant SESSION_CONTEXT applied (RLS defence in depth).</summary>
+public sealed class MonitoringConnectionFactory(string connectionString, ITenantContext tenant)
 {
-    public SqlConnection Create() => new(connectionString);
+    public Task<SqlConnection> OpenAsync(CancellationToken ct) => TenantSessionContext.OpenAsync(connectionString, tenant, ct);
 }

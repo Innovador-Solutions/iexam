@@ -39,7 +39,7 @@ public sealed class MonitoringQueries(MonitoringConnectionFactory connectionFact
         // institutionIds == null => Board scope (all). Empty => no access (returns nothing).
         var (filter, param) = ToParams(BuildInstitutionFilter(institutionIds, "reg.InstitutionId"));
 
-        await using var conn = connectionFactory.Create();
+        await using var conn = await connectionFactory.OpenAsync(ct);
         var rows = await conn.QueryAsync<ExamLiveRow>(new CommandDefinition($"""
             SELECT e.PublicId AS ExamPublicId, e.Code, e.Title, e.Status,
                    e.WindowOpensUtc, e.WindowClosesUtc,
@@ -67,7 +67,7 @@ public sealed class MonitoringQueries(MonitoringConnectionFactory connectionFact
         var args = new DynamicParameters(param);
         args.Add("examPublicId", examPublicId);
 
-        await using var conn = connectionFactory.Create();
+        await using var conn = await connectionFactory.OpenAsync(ct);
 
         var head = await conn.QuerySingleOrDefaultAsync<ResultsHead>(new CommandDefinition($"""
             SELECT e.PublicId AS ExamPublicId,
@@ -110,7 +110,7 @@ public sealed class MonitoringQueries(MonitoringConnectionFactory connectionFact
     /// <summary>Board-level health snapshot: queue depths and stuck work. Not tenant-scoped (operations view).</summary>
     public async Task<SystemHealth> GetHealthAsync(CancellationToken ct)
     {
-        await using var conn = connectionFactory.Create();
+        await using var conn = await connectionFactory.OpenAsync(ct);
         var h = await conn.QuerySingleAsync<SystemHealthRow>(new CommandDefinition("""
             SELECT
               (SELECT COUNT(*) FROM cfg.OutboxMessages WHERE ProcessedAtUtc IS NULL) AS OutboxPending,

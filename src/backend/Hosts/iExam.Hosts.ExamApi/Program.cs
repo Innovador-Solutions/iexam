@@ -8,9 +8,12 @@ using iExam.Modules.Delivery.Security;
 using iExam.Modules.Results;
 using iExam.Modules.Results.Application;
 using iExam.Modules.Results.Domain;
+using iExam.SharedKernel.Multitenancy;
 using iExam.Web;
+using iExam.Web.Context;
 using iExam.Web.Health;
 using iExam.Web.Observability;
+using iExam.Web.Security;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Data.SqlClient;
 using Serilog;
@@ -26,6 +29,10 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
 builder.Services.AddResultsCore(connectionString);
 
+// Exam delivery/scoring is a server-authoritative backend: its DB connections run Board-scoped so RLS-protected
+// reg/res reads and writes work. Candidate ownership is enforced by the three-factor credential + session token.
+builder.Services.AddScoped<ITenantContext, SystemTenantContext>();
+
 // Protectors for three-factor real login (same config/pepper as the staff Api that issued the credentials).
 var piiOptions = new PiiProtectorOptions();
 builder.Configuration.GetSection(PiiProtectorOptions.SectionName).Bind(piiOptions);
@@ -38,10 +45,13 @@ builder.Services.AddSingleton<IExamCredentialProtector, ExamCredentialProtector>
 
 builder.Services.AddProblemDetails();
 builder.Services.AddIExamObservability(builder.Configuration, "iExam.ExamApi");
+builder.Services.AddIExamRateLimiter();
 builder.Services.AddHealthChecks().AddSqlServerReadiness(connectionString);
 
 var app = builder.Build();
 app.UseSerilogRequestLogging();
+app.UseIExamSecurityHeaders();
+app.UseRateLimiter();
 
 app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
@@ -53,7 +63,7 @@ exam.MapPost("/auth/login", async (LoginRequest request, DeliveryService svc, Ca
 {
     var result = await svc.LoginAsync(request, ct);
     return result.ToHttpResult();
-});
+}).RequireRateLimiting(RateLimiting.LoginPolicy);
 
 // --- Start / resume the attempt (fixes the server-side deadline). ---
 exam.MapPost("/attempt/start", async (HttpContext http, DeliveryService svc, ExamSessionTokenService tokens, CancellationToken ct) =>
@@ -109,7 +119,8 @@ exam.MapPost("/attempt/{attemptId:long}/submit", async (long attemptId, HttpCont
 // Paper fetch, autosave and heartbeat below are shared (the session token's id is the exam-registration id).
 
 exam.MapPost("/real/auth/login", async (RealLoginRequest request, RealDeliveryService svc, CancellationToken ct) =>
-    (await svc.LoginAsync(request, ct)).ToHttpResult());
+    (await svc.LoginAsync(request, ct)).ToHttpResult())
+    .RequireRateLimiting(RateLimiting.LoginPolicy);
 
 exam.MapPost("/real/attempt/start", async (HttpContext http, RealDeliveryService svc, ExamSessionTokenService tokens, IExamMetrics metrics, CancellationToken ct) =>
 {

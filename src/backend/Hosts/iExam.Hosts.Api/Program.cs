@@ -16,6 +16,7 @@ using iExam.SharedKernel.Multitenancy;
 using iExam.Web.Context;
 using iExam.Web.Health;
 using iExam.Web.Observability;
+using iExam.Web.Security;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
@@ -54,10 +55,13 @@ builder.Services.AddAuthentication(AuthSchemes.Staff)
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddIExamObservability(builder.Configuration, "iExam.Api");
+builder.Services.AddIExamRateLimiter();
 builder.Services.AddHealthChecks().AddSqlServerReadiness(connectionString);
 
 var app = builder.Build();
 app.UseSerilogRequestLogging();
+app.UseIExamSecurityHeaders();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

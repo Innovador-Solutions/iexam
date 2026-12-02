@@ -1,6 +1,7 @@
 using iExam.Infrastructure.Persistence;
 using iExam.Modules.Delivery.Application;
 using iExam.Modules.Delivery.Security;
+using iExam.SharedKernel.Multitenancy;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,7 +18,7 @@ public static class DeliveryModule
         configuration.GetSection(ExamSecurityOptions.SectionName).Bind(options);
         services.AddSingleton(options);
 
-        services.AddSingleton(new DeliveryConnectionFactory(connectionString));
+        services.AddScoped(sp => new DeliveryConnectionFactory(connectionString, sp.GetRequiredService<ITenantContext>()));
         services.AddSingleton<ExamPasswordHasher>();
         services.AddSingleton<ExamSessionTokenService>();
         services.AddScoped<DeliveryService>();
