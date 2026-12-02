@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
+    <Project Path="BuildingBlocks/iExam.SharedKernel/iExam.SharedKernel.csproj" />
+    <Project Path="BuildingBlocks/iExam.Web/iExam.Web.csproj" />
+  </Folder>
+  <Folder Name="/Hosts/">
+    <Project Path="Hosts/iExam.Hosts.Migrator/iExam.Hosts.Migrator.csproj" />
+  </Folder>
+  <Folder Name="/Modules/">
+    <Project Path="Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
+    <Project Path="Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
+    <Project Path="Modules/iExam.Modules.Organization/iExam.Modules.Organization.csproj" />
+  </Folder>
+</Solution>

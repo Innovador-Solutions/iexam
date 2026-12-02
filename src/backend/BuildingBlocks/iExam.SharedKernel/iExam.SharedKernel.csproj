@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>iExam.SharedKernel</AssemblyName>
+    <RootNamespace>iExam.SharedKernel</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>iExam.Web</AssemblyName>
+    <RootNamespace>iExam.Web</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../iExam.SharedKernel/iExam.SharedKernel.csproj" />
+    <ProjectReference Include="../iExam.Infrastructure/iExam.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

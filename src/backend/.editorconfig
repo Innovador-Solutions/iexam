@@ -1,0 +1,45 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+end_of_line = lf
+
+[*.{csproj,props,targets,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_style_qualification_for_field = false:warning
+# --- Relaxed design rules (conflict with intentional DDD / EF Core / API patterns) ---
+# Security (CA5xxx), reliability (CA2xxx data), and SQL-injection (CA2100) rules stay as ERRORS.
+dotnet_diagnostic.CA1515.severity = none   # public types in apps are fine
+dotnet_diagnostic.CA1707.severity = none   # underscores in test names
+dotnet_diagnostic.CA1812.severity = none   # DI-instantiated types
+dotnet_diagnostic.CA2007.severity = none   # ConfigureAwait not required in app code
+dotnet_diagnostic.CA1062.severity = none   # nullable reference types already guard args
+dotnet_diagnostic.CA1716.severity = none   # domain type named Error/Result is intentional
+dotnet_diagnostic.CA1000.severity = none   # static factory members on generic types (Result<T>, PagedResult<T>)
+dotnet_diagnostic.CA1002.severity = none   # List<T> on domain aggregates
+dotnet_diagnostic.CA1819.severity = none   # byte[] RowVersion / hash properties
+dotnet_diagnostic.CA2227.severity = none   # EF navigation collections need setters
+dotnet_diagnostic.CA1034.severity = none   # nested types (e.g. request/response records)
+dotnet_diagnostic.CA1040.severity = none   # marker interfaces (ITenantOwned, etc.)
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1724.severity = none
+dotnet_diagnostic.CA1848.severity = none   # LoggerMessage source-gen not required yet
+dotnet_diagnostic.CA1873.severity = none   # log-argument evaluation (non-hot startup/seed paths)
+dotnet_diagnostic.CA1308.severity = none   # ToLowerInvariant for NuGet/host ids
+dotnet_diagnostic.CA1720.severity = none   # enum members named String/Integer/Decimal
+dotnet_diagnostic.CA1716.severity = none
+
+# Generated EF Core migrations: do not enforce analyzers/warnings-as-errors on generated code.
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
+dotnet_diagnostic.CA1861.severity = none
