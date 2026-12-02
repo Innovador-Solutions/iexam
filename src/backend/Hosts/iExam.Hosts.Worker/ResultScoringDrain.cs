@@ -1,5 +1,7 @@
 using Dapper;
 using iExam.Modules.Results.Application;
+using iExam.Modules.Results.Domain;
+using iExam.Web.Observability;
 using Microsoft.Data.SqlClient;
 
 namespace iExam.Hosts.Worker;
@@ -48,10 +50,15 @@ public sealed class ResultScoringDrain(
                 {
                     using var scope = services.CreateScope();
                     var results = scope.ServiceProvider.GetRequiredService<ResultService>();
+                    var metrics = scope.ServiceProvider.GetRequiredService<IExamMetrics>();
                     var outcome = await results.ScoreExistingAsync(attemptId, stoppingToken);
                     if (outcome.IsSuccess)
                     {
                         scored++;
+                        if (!outcome.Value.AlreadyScored)
+                        {
+                            metrics.ResultScored(((ResultOutcome)outcome.Value.Outcome).ToString());
+                        }
                     }
                     else
                     {

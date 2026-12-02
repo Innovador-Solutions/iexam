@@ -8,12 +8,16 @@ using iExam.Modules.Organization;
 using iExam.Modules.Examinations;
 using iExam.Modules.Delivery;
 using iExam.Modules.Notifications;
+using iExam.Modules.Monitoring;
 using iExam.Modules.QuestionBank;
 using iExam.Modules.Registration;
 using iExam.Modules.Results;
 using iExam.SharedKernel.Multitenancy;
 using iExam.Web.Context;
+using iExam.Web.Health;
+using iExam.Web.Observability;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -36,6 +40,7 @@ builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
 builder.Services.AddCandidatePaperGenerator();
 builder.Services.AddResultsCore(connectionString);
 builder.Services.AddResultsManagement();
+builder.Services.AddMonitoringModule(connectionString);
 
 // HTTP-scoped tenant/execution context derived from the authenticated principal (override Infrastructure defaults).
 builder.Services.AddHttpContextAccessor();
@@ -48,15 +53,16 @@ builder.Services.AddAuthentication(AuthSchemes.Staff)
 
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
-builder.Services.AddHealthChecks();
+builder.Services.AddIExamObservability(builder.Configuration, "iExam.Api");
+builder.Services.AddHealthChecks().AddSqlServerReadiness(connectionString);
 
 var app = builder.Build();
 app.UseSerilogRequestLogging();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapHealthChecks("/health/live");
-app.MapHealthChecks("/health/ready");
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 app.MapOpenApi();
 app.MapScalarApiReference();
 
@@ -69,6 +75,8 @@ app.MapPaperEndpoints();
 app.MapExaminationEndpoints();
 app.MapCredentialAttendanceEndpoints();
 app.MapResultEndpoints();
+app.MapMonitoringEndpoints();
+app.MapAuditEndpoints();
 
 app.Run();
 

@@ -7,6 +7,9 @@ using iExam.Modules.Notifications;
 using iExam.Modules.Results;
 using iExam.SharedKernel.Multitenancy;
 using iExam.Web.Context;
+using iExam.Web.Health;
+using iExam.Web.Observability;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,9 +46,10 @@ builder.Services.AddHostedService<ResultScoringDrain>();
 builder.Services.AddHostedService<ResultCardDrain>();
 builder.Services.AddHostedService<NotificationDrainService>();
 
-builder.Services.AddHealthChecks();
+builder.Services.AddIExamObservability(builder.Configuration, "iExam.Worker");
+builder.Services.AddHealthChecks().AddSqlServerReadiness(connectionString);
 
 var app = builder.Build();
-app.MapHealthChecks("/health/live");
-app.MapHealthChecks("/health/ready");
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 app.Run();

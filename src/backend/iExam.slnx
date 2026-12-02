@@ -15,7 +15,9 @@
     <Project Path="Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
     <Project Path="Modules/iExam.Modules.Examinations/iExam.Modules.Examinations.csproj" />
     <Project Path="Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
+    <Project Path="Modules/iExam.Modules.Monitoring/iExam.Modules.Monitoring.csproj" />
     <Project Path="Modules/iExam.Modules.Notifications/iExam.Modules.Notifications.csproj" />
+    <Project Path="Modules/iExam.Modules.Results/iExam.Modules.Results.csproj" />
     <Project Path="Modules/iExam.Modules.Organization/iExam.Modules.Organization.csproj" />
     <Project Path="Modules/iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
     <Project Path="Modules/iExam.Modules.Registration/iExam.Modules.Registration.csproj" />

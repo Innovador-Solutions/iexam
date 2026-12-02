@@ -7,7 +7,11 @@ using iExam.Modules.Delivery.Application;
 using iExam.Modules.Delivery.Security;
 using iExam.Modules.Results;
 using iExam.Modules.Results.Application;
+using iExam.Modules.Results.Domain;
 using iExam.Web;
+using iExam.Web.Health;
+using iExam.Web.Observability;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Data.SqlClient;
 using Serilog;
 
@@ -33,13 +37,14 @@ builder.Services.AddSingleton(credOptions);
 builder.Services.AddSingleton<IExamCredentialProtector, ExamCredentialProtector>();
 
 builder.Services.AddProblemDetails();
-builder.Services.AddHealthChecks();
+builder.Services.AddIExamObservability(builder.Configuration, "iExam.ExamApi");
+builder.Services.AddHealthChecks().AddSqlServerReadiness(connectionString);
 
 var app = builder.Build();
 app.UseSerilogRequestLogging();
 
-app.MapHealthChecks("/health/live");
-app.MapHealthChecks("/health/ready");
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 
 var exam = app.MapGroup("/exam-api/v1");
 
@@ -106,17 +111,23 @@ exam.MapPost("/attempt/{attemptId:long}/submit", async (long attemptId, HttpCont
 exam.MapPost("/real/auth/login", async (RealLoginRequest request, RealDeliveryService svc, CancellationToken ct) =>
     (await svc.LoginAsync(request, ct)).ToHttpResult());
 
-exam.MapPost("/real/attempt/start", async (HttpContext http, RealDeliveryService svc, ExamSessionTokenService tokens, CancellationToken ct) =>
+exam.MapPost("/real/attempt/start", async (HttpContext http, RealDeliveryService svc, ExamSessionTokenService tokens, IExamMetrics metrics, CancellationToken ct) =>
 {
     if (!ExamAuth.TryGetCandidate(http, tokens, out var registrationId))
     {
         return Results.Unauthorized();
     }
 
-    return (await svc.StartAsync(registrationId, ct)).ToHttpResult();
+    var result = await svc.StartAsync(registrationId, ct);
+    if (result.IsSuccess)
+    {
+        metrics.AttemptStarted();
+    }
+
+    return result.ToHttpResult();
 });
 
-exam.MapPost("/real/attempt/{attemptId:long}/submit", async (long attemptId, HttpContext http, ResultService results, ExamSessionTokenService tokens, CancellationToken ct) =>
+exam.MapPost("/real/attempt/{attemptId:long}/submit", async (long attemptId, HttpContext http, ResultService results, ExamSessionTokenService tokens, IExamMetrics metrics, CancellationToken ct) =>
 {
     if (!ExamAuth.TryGetCandidate(http, tokens, out var registrationId))
     {
@@ -124,6 +135,15 @@ exam.MapPost("/real/attempt/{attemptId:long}/submit", async (long attemptId, Htt
     }
 
     var result = await results.SubmitAndScoreAsync(registrationId, attemptId, reason: 0, ct);
+    if (result.IsSuccess)
+    {
+        metrics.AttemptSubmitted(0);
+        if (!result.Value.AlreadyScored)
+        {
+            metrics.ResultScored(((ResultOutcome)result.Value.Outcome).ToString());
+        }
+    }
+
     return result.ToHttpResult(v => v.ReleaseStatus == 1
         // Released (immediate policy): show the result now.
         ? Results.Ok(new { released = true, v.Outcome, v.TotalMarks, v.Obtained, v.Percent, v.Grade })

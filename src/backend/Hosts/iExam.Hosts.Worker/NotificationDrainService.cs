@@ -1,4 +1,5 @@
 using iExam.Modules.Notifications.Application;
+using iExam.Web.Observability;
 
 namespace iExam.Hosts.Worker;
 
@@ -16,9 +17,15 @@ public sealed class NotificationDrainService(IServiceProvider services, ILogger<
             {
                 using var scope = services.CreateScope();
                 var notify = scope.ServiceProvider.GetRequiredService<NotificationService>();
+                var metrics = scope.ServiceProvider.GetRequiredService<IExamMetrics>();
                 var sent = await notify.DispatchPendingAsync(batchSize: 100, stoppingToken);
                 if (sent > 0)
                 {
+                    for (var i = 0; i < sent; i++)
+                    {
+                        metrics.NotificationSent("dispatched");
+                    }
+
                     logger.LogInformation("Dispatched {Count} notifications.", sent);
                 }
             }
