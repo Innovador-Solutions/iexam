@@ -8,6 +8,7 @@
     <ProjectReference Include="../../BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
     <ProjectReference Include="../../BuildingBlocks/iExam.Web/iExam.Web.csproj" />
     <ProjectReference Include="../../Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Results/iExam.Modules.Results.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Serilog.AspNetCore" />

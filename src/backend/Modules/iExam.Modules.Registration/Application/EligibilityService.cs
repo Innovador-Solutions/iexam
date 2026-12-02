@@ -48,6 +48,22 @@ public sealed class EligibilityService(AppDbContext db, IClock clock, IAuditWrit
             .OrderByDescending(e => e.Id)
             .FirstOrDefaultAsync(ct);
 
+        // Prior-pass rule: derive the semesters the student has already passed from released results
+        // when the caller didn't supply an explicit set. A pass = current, Pass outcome, Released. Each
+        // examination maps to one or more semester numbers via exam.ExaminationSemesters.
+        var passedSemesters = request.PassedSemesters;
+        if (passedSemesters.Count == 0 && request.RequiredPriorSemesters.Count > 0)
+        {
+            var passed = await db.Database.SqlQuery<int>($"""
+                SELECT DISTINCT es.SemesterNumber AS Value
+                FROM res.Results r
+                JOIN exam.ExaminationSemesters es ON es.ExaminationId = r.ExaminationId
+                WHERE r.StudentId = {request.StudentId}
+                  AND r.IsCurrent = 1 AND r.Outcome = 0 AND r.ReleaseStatus = 1
+                """).ToListAsync(ct);
+            passedSemesters = passed.ToHashSet();
+        }
+
         var input = new EligibilityInput
         {
             RegistrationDate = request.RegistrationDate,
@@ -57,7 +73,7 @@ public sealed class EligibilityService(AppDbContext db, IClock clock, IAuditWrit
             MinMonths = request.MinMonths,
             ConventionVersion = request.ConventionVersion,
             RequiredPriorSemesters = request.RequiredPriorSemesters,
-            PassedSemesters = request.PassedSemesters
+            PassedSemesters = passedSemesters
         };
 
         var result = EligibilityEvaluator.Evaluate(input);

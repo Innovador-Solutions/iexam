@@ -10,6 +10,7 @@ using iExam.Modules.Delivery;
 using iExam.Modules.Notifications;
 using iExam.Modules.QuestionBank;
 using iExam.Modules.Registration;
+using iExam.Modules.Results;
 using iExam.SharedKernel.Multitenancy;
 using iExam.Web.Context;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -33,6 +34,8 @@ builder.Services.AddExaminationsModule();
 builder.Services.AddNotificationsModule();
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
 builder.Services.AddCandidatePaperGenerator();
+builder.Services.AddResultsCore(connectionString);
+builder.Services.AddResultsManagement();
 
 // HTTP-scoped tenant/execution context derived from the authenticated principal (override Infrastructure defaults).
 builder.Services.AddHttpContextAccessor();
@@ -65,6 +68,7 @@ app.MapQuestionEndpoints();
 app.MapPaperEndpoints();
 app.MapExaminationEndpoints();
 app.MapCredentialAttendanceEndpoints();
+app.MapResultEndpoints();
 
 app.Run();
 

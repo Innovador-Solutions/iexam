@@ -8,6 +8,7 @@ using iExam.Modules.Identity;
 using iExam.Modules.Organization;
 using iExam.Modules.Examinations;
 using iExam.Modules.Notifications;
+using iExam.Modules.Results;
 using iExam.Modules.QuestionBank;
 using iExam.Modules.Registration;
 using iExam.SharedKernel.Multitenancy;
@@ -37,6 +38,8 @@ builder.Services.AddRegistrationModule();
 builder.Services.AddQuestionBankModule();
 builder.Services.AddExaminationsModule();
 builder.Services.AddNotificationsModule();
+builder.Services.AddResultsCore(connectionString);
+builder.Services.AddResultsManagement();
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
 
 using var host = builder.Build();
@@ -56,6 +59,10 @@ using (var scope = host.Services.CreateScope())
     logger.LogInformation("Seeding permissions, roles and initial accounts...");
     var seeder = sp.GetRequiredService<DatabaseSeeder>();
     await seeder.SeedAsync();
+
+    logger.LogInformation("Seeding default grade scheme...");
+    var resultsSeeder = sp.GetRequiredService<iExam.Modules.Results.ResultsSeeder>();
+    await resultsSeeder.SeedAsync();
 
     logger.LogInformation("Migration + seed complete.");
 }

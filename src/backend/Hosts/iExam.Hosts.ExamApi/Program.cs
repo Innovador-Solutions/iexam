@@ -5,6 +5,8 @@ using iExam.Infrastructure.Security;
 using iExam.Modules.Delivery;
 using iExam.Modules.Delivery.Application;
 using iExam.Modules.Delivery.Security;
+using iExam.Modules.Results;
+using iExam.Modules.Results.Application;
 using iExam.Web;
 using Microsoft.Data.SqlClient;
 using Serilog;
@@ -18,6 +20,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("No connection string configured.");
 
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
+builder.Services.AddResultsCore(connectionString);
 
 // Protectors for three-factor real login (same config/pepper as the staff Api that issued the credentials).
 var piiOptions = new PiiProtectorOptions();
@@ -113,14 +116,19 @@ exam.MapPost("/real/attempt/start", async (HttpContext http, RealDeliveryService
     return (await svc.StartAsync(registrationId, ct)).ToHttpResult();
 });
 
-exam.MapPost("/real/attempt/{attemptId:long}/submit", async (long attemptId, HttpContext http, RealDeliveryService svc, ExamSessionTokenService tokens, CancellationToken ct) =>
+exam.MapPost("/real/attempt/{attemptId:long}/submit", async (long attemptId, HttpContext http, ResultService results, ExamSessionTokenService tokens, CancellationToken ct) =>
 {
     if (!ExamAuth.TryGetCandidate(http, tokens, out var registrationId))
     {
         return Results.Unauthorized();
     }
 
-    return (await svc.SubmitAsync(registrationId, attemptId, reason: 0, ct)).ToHttpResult();
+    var result = await results.SubmitAndScoreAsync(registrationId, attemptId, reason: 0, ct);
+    return result.ToHttpResult(v => v.ReleaseStatus == 1
+        // Released (immediate policy): show the result now.
+        ? Results.Ok(new { released = true, v.Outcome, v.TotalMarks, v.Obtained, v.Percent, v.Grade })
+        // Held: acknowledge submission; the result is released later by the Controller.
+        : Results.Ok(new { released = false, message = "Your examination has been submitted. Your result will be released by the Board." }));
 });
 
 // --- Heartbeat: server-synced clock + current deadline (candidate presence; picks up extensions). ---

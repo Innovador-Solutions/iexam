@@ -4,6 +4,7 @@ using iExam.Hosts.Worker;
 using iExam.Infrastructure;
 using iExam.Modules.Delivery;
 using iExam.Modules.Notifications;
+using iExam.Modules.Results;
 using iExam.SharedKernel.Multitenancy;
 using iExam.Web.Context;
 using Serilog;
@@ -19,6 +20,8 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddScoped<ITenantContext, SystemTenantContext>(); // background jobs run Board-scoped
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
 builder.Services.AddNotificationsModule();
+builder.Services.AddResultsCore(connectionString);
+builder.Services.AddResultsManagement();
 
 // Hangfire for queued/recurring jobs (PDF, notifications, exports in later phases). Uses its own schema.
 builder.Services.AddHangfire(cfg => cfg
@@ -36,6 +39,8 @@ builder.Services.AddHangfireServer(o => o.WorkerCount = Environment.ProcessorCou
 // Sub-minute background loops (below Hangfire's 1-minute cron granularity).
 builder.Services.AddHostedService<OutboxDispatcher>();
 builder.Services.AddHostedService<ExpiredAttemptSweeper>();
+builder.Services.AddHostedService<ResultScoringDrain>();
+builder.Services.AddHostedService<ResultCardDrain>();
 builder.Services.AddHostedService<NotificationDrainService>();
 
 builder.Services.AddHealthChecks();

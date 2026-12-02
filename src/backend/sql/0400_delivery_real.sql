@@ -138,15 +138,10 @@ BEGIN
     WHERE Status = 0 AND DATEADD(SECOND, @GraceSeconds, DeadlineUtc) < @now
     ORDER BY DeadlineUtc;
 
-    DECLARE @id bigint;
-    DECLARE c CURSOR LOCAL FAST_FORWARD FOR SELECT Id FROM @ids;
-    OPEN c; FETCH NEXT FROM c INTO @id;
-    WHILE @@FETCH_STATUS = 0
-    BEGIN
-        EXEC dlv.usp_SubmitAttemptReal @AttemptId = @id, @Reason = 1;
-        FETCH NEXT FROM c INTO @id;
-    END;
-    CLOSE c; DEALLOCATE c;
+    -- Transition expired attempts to AutoSubmitted; the Worker's result drain then scores them into res.Results.
+    UPDATE a SET a.Status = 2, a.SubmittedAtUtc = @now, a.SubmitReason = 1
+    FROM dlv.Attempts a JOIN @ids x ON x.Id = a.Id
+    WHERE a.Status = 0;
 
     SELECT COUNT(*) AS Swept FROM @ids;
 END
