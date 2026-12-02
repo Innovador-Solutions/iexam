@@ -9,12 +9,13 @@ is pulled into Phase 2** (R-19). That risk should not wait until Phase 10.
 |-------|-------|------------------------------|
 | **1** ✅ Requirements & architecture | This pack | Approved + open questions resolved (2026-12-02) |
 | **2** 🟢 Foundation + engine spike | Solution skeleton, CI, Docker dev env (SQL Server, Redis, Azurite, Mailpit), schemas & migrations, Identity (staff + platform admin), RBAC/scopes, tenant context + query filters + RLS, audit, settings, outbox, Hangfire. **Spike:** attempt/autosave/submit + k6 | **Delivered:** builds green; migration+RLS+procs+seed verified on SQL Server 2022; spike at 800 VUs — autosave p95 60 ms, 0 lost ACKs, 0 duplicate results ([report](load-test-reports/phase2-spike.md)); RLS cross-tenant read/write blocked; answer-key-leak test green. **Remaining for Phase 2 close:** staff MFA enforcement, full isolation/integration test suite at 10k on a staging SKU |
-| **3** Academic & students | Institutions, campuses, centers, courses/versions/semesters/subjects, students, photos, Excel student import | Acceptance §50 Academic + Student (registration) |
+| **3** Academic, students & **enrollment** | Institutions, campuses, venues, courses/versions/semesters/subjects, students, photos, Excel student import; **Course Enrollment + Academic Master Record; Matric document upload, OCR (`IDocumentExtractor`) + manual Factotum verification/archival** (doc 11 §1–§3) | Acceptance §50 Academic + Student; enrollment gated by verified matric; correction audit |
+| **3b** **Eligibility engine** | 35.7-month rule (configurable, pinned convention) + prior-pass rule; **immutable eligibility snapshot**; eligibility-list generation by Registrar/Controller (doc 11 §4–§5) | Convention fixtures (leap years, month-end) green; ineligible reason shown; decision not altered by later exam-date changes |
 | **4** Question bank | 3 question types, versions/workflow, images, Excel templates (with samples & instructions), import preview, error report | Acceptance §50 Question Bank |
-| **5** Examinations | Papers (Modular/Semester-End, Fixed/Pool), distribution editor, availability validation, approval workflow, snapshot, scheduling, sittings, registrations & approvals, retakes | Acceptance §50 Examination |
+| **5** Examinations | Papers (Modular/Semester-End/**Comprehensive multi-semester**, Fixed/Pool), subject include/exclude, distribution editor, availability validation, approval workflow, snapshot, scheduling, sittings, **eligibility-gated** registrations & approvals, retakes (doc 11 §6) | Acceptance §50 Examination; registration blocked when ineligible |
 | **6** Credentials, admit cards, attendance | Password generation & delivery (Email, WhatsApp, slips), admit-card PDF + signed QR, scanner UI, attendance, manual override | Acceptance §50 Attendance + Student credentials |
 | **7** Exam engine | Full candidate SPA, randomization, timer, autosave/journal, review, submit, sweeper, reconnect, sessions, incidents, extensions | Acceptance §50 Examination Engine |
-| **8** Results | Scoring, policies, grade bands, release, result cards, notifications, result exports | Acceptance §50 Results |
+| **8** Results | Scoring, policies, grade bands, **comprehensive overall-aggregate passing** (doc 11 §7), release, result cards, notifications, result exports | Acceptance §50 Results; comprehensive PASS on aggregate despite a low subject |
 | **9** Dashboards & monitoring | Role dashboards, real-time monitor, reports, async exports, item analysis | Dashboards per §30/§31 |
 | **10** Hardening & go-live | Security testing (ASVS, pen-test), full load suite A–H, chaos, DR drill, documentation & role manuals | Acceptance §50 Security + Performance |
 
@@ -40,6 +41,10 @@ validation steps, completed/pending requirement list (brief §51).
 | 13 | Insider abuse by privileged users | L | H | SoD rules, two-person rule for Super Admin grants & overrides, immutable hash-chained audit, alerts |
 | 14 | Regional Azure outage during exam | L | H | Failover group, journal replay, incident procedure |
 | 15 | Under-provisioned production vs test | M | H | Staging = production SKU for load tests; scheduled scale-up runbook; synthetic probes |
+| 16 | OCR mis-reads Matric certificate fields | H | M | OCR is advisory only; mandatory manual Factotum verification, low-confidence highlighting, cross-document discrepancy checks, audited corrections (doc 11 §2) |
+| 17 | Decimal-month (35.7) convention disputes/edge cases | M | H | Documented convention pinned per decision (`ConventionVersion`); Board sign-off before production; immutable eligibility snapshot; leap-year/month-end unit fixtures |
+| 18 | Eligibility decision changes after exam-date edits | L | H | Registration date & matric date **pinned** in the eligibility snapshot; evaluation never recomputed from live dates (doc 11 §4) |
+| 19 | Student PII on uploaded certificates leaks | M | H | OCR runs in-tenant (Azure Doc Intelligence) or on-prem; images in locked/archived Blob with access logging; malware scan + re-encode on upload |
 
 ## 3. Requirements traceability
 

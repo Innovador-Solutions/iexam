@@ -88,6 +88,29 @@ rules, which are **the only** way parameters change:
 > fabricated "unchanged" parameters while different ones are used. The system never shows the Board values
 > that contradict what was actually used to evaluate candidates. (See §47 First-Task note.)
 
+## F. Finalized client business rules (2026-12-02) — see doc 11
+
+These are **mandatory** and supersede any conflicting option above or in the brief. Full spec in
+[doc 11](11-enrollment-eligibility-and-comprehensive.md).
+
+- **Two registrations:** Course Enrollment (new, institution-created, reflected in Board DB + dashboards) and
+  Exam Registration (existing). Exam registration is made against an active, approved enrollment.
+- **Matric prerequisite:** enrollment requires uploaded Matric marksheet **and** pass certificate; the system
+  OCR-extracts their printed details, the **Factotum manually verifies and approves** (OCR is never approval),
+  then originals are archived. Enrollment cannot be approved until verification is complete. Corrections are
+  audited; Factotum id + timestamp recorded. OCR engine is pluggable (trial on the client's samples — Q-OCR).
+- **35.7-month rule:** a student cannot be **registered** for the 6th-semester (Final Year) exam unless
+  ≥ 35.7 months elapsed from **Matriculation Examination Date** to the **exam registration date**. Configurable
+  (Board Academic Settings, default 35.7). Evaluated on the registration date; the registration date and matric
+  date used are **pinned in an immutable eligibility snapshot** so later exam-date changes can't alter the
+  decision. Decimal-month convention documented (doc 11 §5) and **requires Board approval before production**.
+- **Eligibility list:** generated when an exam is created/opened by Registrar/Controller (per Board-assigned
+  right); checks matric verified + duration rule + prior semester-end passes.
+- **Comprehensive exam:** Registrar may create a Semester-End or a Comprehensive exam spanning multiple
+  semesters; the Setter includes/excludes subjects (4–7 per semester). Comprehensive passing is **overall
+  aggregate only** — no per-subject or per-semester minimum; subject-wise marks kept for history. (Overrides
+  doc 07's subject minimums for Comprehensive exams only.)
+
 ## E. Explicitly out of scope for v1 (per brief §40 or not requested)
 
 Webcam/AI proctoring, face verification, browser lockdown, screen monitoring, fees/payments, appeals workflow,

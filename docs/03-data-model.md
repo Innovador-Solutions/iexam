@@ -524,6 +524,27 @@ Uniqueness that enforces correctness:
 `res.GradeBand`, `exam.DifficultyLevel`, `qb.Tag`, `qb.QuestionTag`, `qb.ImportJob`, `qb.ImportRowError`,
 `reg.StudentImportJob`, `dlv.ExamIncident`, `dlv.TimeExtension`.
 
+## 7b. Enrollment, academic master, OCR & eligibility (client rules — doc 11)
+
+New tables (full ERDs and rules in [doc 11](11-enrollment-eligibility-and-comprehensive.md)):
+
+| Table | Purpose |
+|-------|---------|
+| `reg.CourseEnrollment` | Student↔course admission at an institution (the new "enrollment" registration); tenant-owned; reflected in Board DB/dashboards |
+| `reg.AcademicMasterRecord` | Verified pre-admission qualifications; **`MatricExamDate`** (anchor for the 35.7-month rule), roll no, board, year, marks, grade, verification status |
+| `reg.EnrollmentDocument` | Uploaded Matric marksheet / pass certificate; OCR + archive status |
+| `reg.DocumentExtraction` | OCR output: extracted fields + per-field confidence + raw text + provider/version |
+| `reg.DocumentVerification` | Factotum manual verification (approved, verifier id, timestamp, discrepancy notes) |
+| `reg.EligibilityEvaluation` | **Immutable** eligibility snapshot per (exam, student): registration date & matric date **used**, rule months, convention version, earliest permitted date, per-rule outcomes, reasons |
+
+Examination changes (doc 11 §6): `exam.Examination.Kind ∈ {SemesterEnd, Comprehensive}` and a child
+`exam.ExaminationSemester(ExaminationId, SemesterId)` listing included semesters (one for Semester-End, many
+for Comprehensive). Subject include/exclude remains `exam.PaperSubject`, now allowed to span those semesters.
+Comprehensive results use overall-aggregate passing (doc 11 §7) while still storing subject/semester marks.
+
+`EXAM_REGISTRATION` gains `CourseEnrollmentId` (FK) and `EligibilityEvaluationId` (FK), binding each exam
+registration to an active enrollment and to the eligibility decision that authorized it.
+
 ## 8. Mapping to the entity list in the brief (§36)
 
 | Brief entity | Implemented as |

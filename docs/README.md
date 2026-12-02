@@ -20,6 +20,7 @@ its institutions and campuses, designed for **≥ 10,000 concurrent candidates**
 | 08 | [Performance & Load Testing](08-performance.md) | 10,000-candidate architecture (13), capacity model, load-test plan |
 | 09 | [Deployment, Backup & DR](09-deployment-and-dr.md) | Deployment architecture (14), backup, RPO/RTO |
 | 10 | [Roadmap & Risks](10-roadmap-and-risks.md) | Development phases (15), risks & mitigations (16) |
+| 11 | [Enrollment, Eligibility & Comprehensive Exams](11-enrollment-eligibility-and-comprehensive.md) | Course enrollment, Matric OCR + manual verification, 35.7-month rule, comprehensive-exam aggregate passing (client finalized rules, 2026-12-02) |
 
 Architecture Decision Records live in [`adr/`](adr/).
 
