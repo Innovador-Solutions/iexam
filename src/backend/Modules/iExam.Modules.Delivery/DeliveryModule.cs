@@ -21,7 +21,17 @@ public static class DeliveryModule
         services.AddSingleton<ExamPasswordHasher>();
         services.AddSingleton<ExamSessionTokenService>();
         services.AddScoped<DeliveryService>();
+        services.AddScoped<RealDeliveryService>();
+        // NOTE: CandidatePaperGenerator needs AppDbContext (EF) and is registered only by hosts that have it
+        // (Api/Worker), not the lean ExamApi. See AddCandidatePaperGenerator.
 
+        return services;
+    }
+
+    /// <summary>Registers the EF-backed candidate-paper generator (hosts with AppDbContext only).</summary>
+    public static IServiceCollection AddCandidatePaperGenerator(this IServiceCollection services)
+    {
+        services.AddScoped<Application.CandidatePaperGenerator>();
         return services;
     }
 }

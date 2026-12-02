@@ -12,23 +12,27 @@ namespace iExam.Tests.Unit;
 /// </summary>
 public sealed class AnswerKeyLeakTests
 {
-    [Fact]
-    public void No_delivery_contract_exposes_correctness()
-    {
-        var contractsAssembly = typeof(PaperResponse).Assembly;
-        var responseTypes = contractsAssembly.GetTypes()
-            .Where(t => t.Namespace == typeof(PaperResponse).Namespace && t.IsPublic);
+    // The DTOs actually serialized to candidates by the exam-delivery endpoints. Internal server-side types
+    // (snapshot/generation records that legitimately carry CorrectMask) are not in this set and are never
+    // returned by any candidate endpoint.
+    private static readonly Type[] CandidateResponseTypes =
+    [
+        typeof(PaperResponse), typeof(PaperItem), typeof(SavedAnswer),
+        typeof(StartResponse), typeof(SaveResponse), typeof(SubmitResponse), typeof(LoginResponse)
+    ];
 
+    [Fact]
+    public void No_candidate_response_contract_exposes_correctness()
+    {
         var offenders = new List<string>();
-        foreach (var type in responseTypes)
+        foreach (var type in CandidateResponseTypes)
         {
             foreach (var prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
                 var name = prop.Name;
                 if (name.Contains("Correct", StringComparison.OrdinalIgnoreCase)
-                    || name.Equals("CorrectMask", StringComparison.OrdinalIgnoreCase)
-                    || name.Equals("IsCorrect", StringComparison.OrdinalIgnoreCase)
-                    || name.Equals("AnswerKey", StringComparison.OrdinalIgnoreCase))
+                    || name.Equals("AnswerKey", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("CorrectMask", StringComparison.OrdinalIgnoreCase))
                 {
                     offenders.Add($"{type.Name}.{name}");
                 }

@@ -1,6 +1,7 @@
 using System.Data;
 using Dapper;
 using iExam.Hosts.ExamApi;
+using iExam.Infrastructure.Security;
 using iExam.Modules.Delivery;
 using iExam.Modules.Delivery.Application;
 using iExam.Modules.Delivery.Security;
@@ -17,6 +18,17 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("No connection string configured.");
 
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
+
+// Protectors for three-factor real login (same config/pepper as the staff Api that issued the credentials).
+var piiOptions = new PiiProtectorOptions();
+builder.Configuration.GetSection(PiiProtectorOptions.SectionName).Bind(piiOptions);
+builder.Services.AddSingleton(piiOptions);
+builder.Services.AddSingleton<IPiiProtector, PiiProtector>();
+var credOptions = new ExamCredentialOptions();
+builder.Configuration.GetSection(ExamCredentialOptions.SectionName).Bind(credOptions);
+builder.Services.AddSingleton(credOptions);
+builder.Services.AddSingleton<IExamCredentialProtector, ExamCredentialProtector>();
+
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 
@@ -82,6 +94,53 @@ exam.MapPost("/attempt/{attemptId:long}/submit", async (long attemptId, HttpCont
 
     var result = await svc.SubmitAsync(candidateId, attemptId, reason: 0, ct);
     return result.ToHttpResult();
+});
+
+// =========================== REAL delivery path (Phase 7) ===========================
+// Three-factor login against real student/registration/credential rows; start/submit via real procedures.
+// Paper fetch, autosave and heartbeat below are shared (the session token's id is the exam-registration id).
+
+exam.MapPost("/real/auth/login", async (RealLoginRequest request, RealDeliveryService svc, CancellationToken ct) =>
+    (await svc.LoginAsync(request, ct)).ToHttpResult());
+
+exam.MapPost("/real/attempt/start", async (HttpContext http, RealDeliveryService svc, ExamSessionTokenService tokens, CancellationToken ct) =>
+{
+    if (!ExamAuth.TryGetCandidate(http, tokens, out var registrationId))
+    {
+        return Results.Unauthorized();
+    }
+
+    return (await svc.StartAsync(registrationId, ct)).ToHttpResult();
+});
+
+exam.MapPost("/real/attempt/{attemptId:long}/submit", async (long attemptId, HttpContext http, RealDeliveryService svc, ExamSessionTokenService tokens, CancellationToken ct) =>
+{
+    if (!ExamAuth.TryGetCandidate(http, tokens, out var registrationId))
+    {
+        return Results.Unauthorized();
+    }
+
+    return (await svc.SubmitAsync(registrationId, attemptId, reason: 0, ct)).ToHttpResult();
+});
+
+// --- Heartbeat: server-synced clock + current deadline (candidate presence; picks up extensions). ---
+exam.MapPost("/attempt/{attemptId:long}/heartbeat", async (long attemptId, HttpContext http, ExamSessionTokenService tokens, CancellationToken ct) =>
+{
+    if (!ExamAuth.TryGetCandidate(http, tokens, out var ownerId))
+    {
+        return Results.Unauthorized();
+    }
+
+    await using var conn = new SqlConnection(connectionString);
+    var row = await conn.QuerySingleOrDefaultAsync<(long RegistrationId, DateTimeOffset Deadline, byte Status)>(new CommandDefinition(
+        "SELECT RegistrationId, DeadlineUtc, Status FROM dlv.Attempts WHERE Id = @attemptId",
+        new { attemptId }, cancellationToken: ct));
+    if (row.RegistrationId != ownerId)
+    {
+        return Results.Forbid();
+    }
+
+    return Results.Ok(new { serverNowUtc = DateTimeOffset.UtcNow, deadlineUtc = row.Deadline, status = row.Status });
 });
 
 // --- DEV ONLY: generate load-test data. Guarded to non-production environments. ---

@@ -6,6 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="../../BuildingBlocks/iExam.SharedKernel/iExam.SharedKernel.csproj" />
     <ProjectReference Include="../../BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
+    <ProjectReference Include="../iExam.Modules.Examinations/iExam.Modules.Examinations.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using iExam.Infrastructure.Persistence;
 using iExam.Modules.Academic.Domain;
+using iExam.Modules.Delivery.Application;
 using iExam.Modules.Examinations.Application;
 using iExam.Modules.Examinations.Domain;
 using iExam.Modules.Identity.Authorization;
@@ -58,6 +59,29 @@ public static class ExaminationEndpoints
 
         app.MapPost("/api/v1/examinations/{publicId:guid}/publish", async (Guid publicId, ExaminationService svc) =>
             (await svc.PublishAsync(publicId)).ToHttpResult(Results.NoContent()))
+            .RequireAuthorization(Policy.Permission(Permissions.ExaminationsPublish));
+
+        app.MapPost("/api/v1/examinations/{publicId:guid}/close-registration", async (Guid publicId, ExaminationService svc) =>
+            (await svc.CloseRegistrationAsync(publicId)).ToHttpResult(Results.NoContent()))
+            .RequireAuthorization(Policy.Permission(Permissions.ExaminationsSchedule));
+
+        // Lock the examination and generate every approved candidate's paper from the frozen snapshot.
+        app.MapPost("/api/v1/examinations/{publicId:guid}/lock", async (
+            Guid publicId, ExaminationService svc, CandidatePaperGenerator generator) =>
+        {
+            var lockResult = await svc.LockAsync(publicId);
+            if (lockResult.IsFailure)
+            {
+                return ResultExtensions.Problem(lockResult.Error);
+            }
+
+            var examId = await svc.ResolveIdAsync(publicId);
+            var count = examId is null ? 0 : await generator.GenerateForExaminationAsync(examId.Value);
+            return Results.Ok(new { locked = true, papersGenerated = count });
+        }).RequireAuthorization(Policy.Permission(Permissions.ExaminationsSchedule));
+
+        app.MapPost("/api/v1/examinations/{publicId:guid}/go-live", async (Guid publicId, ExaminationService svc) =>
+            (await svc.GoLiveAsync(publicId)).ToHttpResult(Results.NoContent()))
             .RequireAuthorization(Policy.Permission(Permissions.ExaminationsPublish));
 
         app.MapPost("/api/v1/examinations/{publicId:guid}/sittings", async (

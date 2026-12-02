@@ -23,7 +23,7 @@ public sealed class ExpiredAttemptSweeper(
             {
                 await using var conn = new SqlConnection(_connectionString);
                 var swept = await conn.ExecuteScalarAsync<int>(new CommandDefinition(
-                    "dlv.usp_SweepExpiredAttempts",
+                    "dlv.usp_SweepExpiredAttemptsReal",
                     new { GraceSeconds = 5, BatchSize = 500 },
                     commandType: System.Data.CommandType.StoredProcedure, cancellationToken: stoppingToken));
                 if (swept > 0)

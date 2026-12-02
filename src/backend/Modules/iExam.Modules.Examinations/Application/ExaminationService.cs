@@ -92,6 +92,19 @@ public sealed class ExaminationService(AppDbContext db, IAuditWriter audit)
     public async Task<Result> PublishAsync(Guid examinationPublicId, CancellationToken ct = default)
         => await TransitionAsync(examinationPublicId, ExaminationStatus.Scheduled, ExaminationStatus.RegistrationOpen, "examination.published", ct);
 
+    public async Task<Result> CloseRegistrationAsync(Guid examinationPublicId, CancellationToken ct = default)
+        => await TransitionAsync(examinationPublicId, ExaminationStatus.RegistrationOpen, ExaminationStatus.RegistrationClosed, "examination.registration_closed", ct);
+
+    public async Task<Result> LockAsync(Guid examinationPublicId, CancellationToken ct = default)
+        => await TransitionAsync(examinationPublicId, ExaminationStatus.RegistrationClosed, ExaminationStatus.Locked, "examination.locked", ct);
+
+    public async Task<Result> GoLiveAsync(Guid examinationPublicId, CancellationToken ct = default)
+        => await TransitionAsync(examinationPublicId, ExaminationStatus.Locked, ExaminationStatus.Live, "examination.live", ct);
+
+    /// <summary>Resolves an examination's internal id (for the candidate-paper generation job).</summary>
+    public async Task<long?> ResolveIdAsync(Guid examinationPublicId, CancellationToken ct = default)
+        => await db.Set<Examination>().Where(e => e.PublicId == examinationPublicId).Select(e => (long?)e.Id).FirstOrDefaultAsync(ct);
+
     public async Task<Result<Guid>> AddSittingAsync(
         Guid examinationPublicId, long examVenueId, DateTimeOffset startsUtc, DateTimeOffset lastStartUtc,
         int? capacity, long? setByUserId, CancellationToken ct = default)
