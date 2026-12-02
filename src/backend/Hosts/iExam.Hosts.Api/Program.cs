@@ -5,6 +5,7 @@ using iExam.Infrastructure.Execution;
 using iExam.Modules.Academic;
 using iExam.Modules.Identity;
 using iExam.Modules.Organization;
+using iExam.Modules.QuestionBank;
 using iExam.Modules.Registration;
 using iExam.SharedKernel.Multitenancy;
 using iExam.Web.Context;
@@ -24,6 +25,7 @@ builder.Services.AddIdentityModule();
 builder.Services.AddOrganizationModule();
 builder.Services.AddAcademicModule();
 builder.Services.AddRegistrationModule();
+builder.Services.AddQuestionBankModule();
 
 // HTTP-scoped tenant/execution context derived from the authenticated principal (override Infrastructure defaults).
 builder.Services.AddHttpContextAccessor();
@@ -52,6 +54,7 @@ app.MapAuthEndpoints();
 app.MapOrganizationEndpoints();
 app.MapAcademicEndpoints();
 app.MapEnrollmentEndpoints();
+app.MapQuestionEndpoints();
 
 app.Run();
 

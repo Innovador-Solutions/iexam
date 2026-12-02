@@ -15,6 +15,7 @@
     <Project Path="Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
     <Project Path="Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
     <Project Path="Modules/iExam.Modules.Organization/iExam.Modules.Organization.csproj" />
+    <Project Path="Modules/iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
     <Project Path="Modules/iExam.Modules.Registration/iExam.Modules.Registration.csproj" />
   </Folder>
   <Folder Name="/tests/">
