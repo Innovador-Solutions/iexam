@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  DOTNET_CHANNEL: "10.0"
+  DOTNET_INSTALL_DIR: "${{ github.workspace }}/.dotnet"
+
 jobs:
   build-test:
     name: Build & unit test
@@ -18,9 +22,18 @@ jobs:
         working-directory: src/backend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
+      # Install .NET via the official script rather than actions/setup-dotnet, so CI needs only
+      # actions/checkout and runs under a restrictive org Actions allow-list.
+      - name: Install .NET ${{ env.DOTNET_CHANNEL }}
+        working-directory: ${{ github.workspace }}
+        run: |
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+          chmod +x dotnet-install.sh
+          ./dotnet-install.sh --channel "$DOTNET_CHANNEL" --install-dir "$DOTNET_INSTALL_DIR"
+          echo "$DOTNET_INSTALL_DIR" >> "$GITHUB_PATH"
+          echo "DOTNET_ROOT=$DOTNET_INSTALL_DIR" >> "$GITHUB_ENV"
+      - name: Version
+        run: dotnet --info
       - name: Restore
         run: dotnet restore iExam.slnx
       - name: Build
@@ -47,9 +60,14 @@ jobs:
         working-directory: src/backend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
+      - name: Install .NET ${{ env.DOTNET_CHANNEL }}
+        working-directory: ${{ github.workspace }}
+        run: |
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+          chmod +x dotnet-install.sh
+          ./dotnet-install.sh --channel "$DOTNET_CHANNEL" --install-dir "$DOTNET_INSTALL_DIR"
+          echo "$DOTNET_INSTALL_DIR" >> "$GITHUB_PATH"
+          echo "DOTNET_ROOT=$DOTNET_INSTALL_DIR" >> "$GITHUB_ENV"
       - name: Apply migrations, SQL scripts and seed
         env:
           ConnectionStrings__Default: "Server=localhost,1433;Database=iexam;User Id=sa;Password=Your_strong_Pass123;TrustServerCertificate=True;Encrypt=True"
