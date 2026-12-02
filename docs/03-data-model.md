@@ -290,9 +290,17 @@ erDiagram
     datetime2 StartsUtc
     datetime2 LastStartUtc
     int Capacity
+    bigint SetByUserId
   }
 ```
 
+- **`EXAM_CENTER` = venue.** A venue may be a campus (`CampusId` set) or a separately hired hall
+  (`CampusId` NULL). Venues are a reusable catalogue, created once and chosen per examination. Venues are
+  Board/Registrar-managed master data, not tenant-owned.
+- **`SITTING` = a venue's exam time inside the examination's ≤24 h lifetime.** `StartsUtc`/`LastStartUtc`
+  for each venue are set by the **Exam Controller or Assistant** (not fixed globally), constrained to the
+  examination window. A student may begin any time between the venue's `StartsUtc` and `LastStartUtc`; the
+  **duration starts when the student clicks Start**, not at `StartsUtc` (doc 06 §4).
 - **Snapshot** copies the full text, options, correctness and marks of every question that the paper can use
   (all pool questions for Pool mode; the fixed list for Fixed mode). Bank edits never affect it.
 - `SnapshotHash` (SHA-256 over canonical JSON) is recorded in the approval audit entry; tamper-evident.

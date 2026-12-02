@@ -173,10 +173,33 @@ sequenceDiagram
 Scoring is CPU-only over ≤ a few hundred items (~sub-millisecond), so it runs inline; PDF and messaging are
 asynchronous so their failures never affect completion (brief §28).
 
-## 7. Exam UI (candidate)
+## 7a. Sign-in and pre-start rules screen
+
+**Three-factor sign-in** (confirmed): enrollment number (Board Student ID) + **CNIC/B-Form** + exam
+password/OTP. All three must match the approved registration; the candidate is also already marked `Present`
+(QR attendance) at a supervised center. Failures are rate-limited and locked per doc 04.
+
+After sign-in and before Start, a **full-screen instructions / rules screen** is shown (content configurable
+per examination by the Board/Registrar), covering at least:
+
+- the exam rules and code of conduct, and consequences of violations;
+- how the system works — question navigation, Mark for review, Clear answer, save indicator, that answers save
+  automatically;
+- how the timer works — **the duration begins only when you click _Start Exam_**, and the countdown then
+  follows server time;
+- how to finish — click **_End Exam_** when done; what auto-submit on timeout means;
+- warnings — do **not** power off the computer, close the browser, or open another session; a dropped
+  connection is recoverable but the clock keeps running; raise your hand for the invigilator on any problem.
+
+The candidate must tick an acknowledgement checkbox to enable the **Start Exam** button. Clicking **Start
+Exam** is the single action that creates the attempt and fixes `StartedAtUtc`/`DeadlineUtc` server-side
+(doc 06 §4.1). The rules screen can be reopened read-only during the exam via a Help/Instructions link.
+
+## 7b. Exam UI (candidate)
 
 Header: candidate name/ID/photo, exam title, subject/section, countdown (server-synced), save indicator.
 Body: question N of M, text (RTL-aware), options (radio for TF/Single, checkbox for Multi), Previous / Next,
 Mark for review, Clear answer. Side panel: navigation grid with five states — Unanswered, Answered, Marked,
-Answered+Marked, Current (colour **and** icon/shape for accessibility). Review screen before submit.
-Keyboard: ←/→ navigation, 1–5 select, M mark. No external fonts/scripts; works at 1 Mbps.
+Answered+Marked, Current (colour **and** icon/shape for accessibility). Review screen before ending, reached
+from the **End Exam** button (the candidate's submit action; §6), which lists unanswered/marked questions and
+asks for confirmation. Keyboard: ←/→ navigation, 1–5 select, M mark. No external fonts/scripts; works at 1 Mbps.

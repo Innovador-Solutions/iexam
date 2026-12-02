@@ -36,29 +36,59 @@ See the table in [README](README.md#confirmed-stakeholder-decisions-2026-12-01).
 | R-23 | Default single-session policy: new login **supersedes** old session; Board may switch to *invigilator unlock required* | Machine crashes at centers are common. |
 | R-24 | Candidates never see the answer key after the exam (configurable later) | Protects bank reuse. |
 
-## C. Open questions (need your answer)
+## C. Questions resolved with stakeholder (2026-12-02)
+
+| ID | Resolution |
+|----|------------|
+| Q-01 | **Resolved.** Venues are a reusable catalogue (`ExamVenue`) independent of campus — a venue may be a campus or a separately hired hall. Added to the DB and chosen per examination. Within the ≤24 h exam lifetime, the **Exam Controller/Assistant sets each venue's exam time**; capacity optional. |
+| Q-02 | **Resolved.** Student portal = Student ID + OTP (email/WhatsApp). |
+| Q-03 | **Resolved.** Timing clarified: students start individually across the venue's window; the **duration clock starts only when the student clicks Start** (after the rules screen). Still load-tested for the worst case (10k start within 5 min). |
+| Q-04 | **Resolved (as recommended).** v1 online-only with client journal + Controller incident extension; offline center server out of scope. |
+| Q-05 | **Resolved.** Retrievable password (R-12): encrypted copy kept until exam close, every access audited. |
+| Q-06 | **Resolved (as recommended).** `TimeExtension` with approval & audit. |
+| Q-07 | **Resolved.** Per-subject question % and marks % may differ (doc 07). |
+| Q-08 | **Resolved (as recommended).** Subject-level difficulty wins; overall applied per subject when only overall given. |
+| Q-09 | **Resolved.** CNIC/B-Form **required**, unique Board-wide. Entered by the student at **exam sign-in** (see D-GOV below / three-factor login). |
+| Q-10 | **Resolved (as recommended).** Board-generates the Student/enrollment ID, immutable. |
+| Q-12 | **Resolved (as recommended).** Allowed via separate scoped assignment with SoD. |
+| Q-13 | **Resolved (as recommended).** Fees/payments out of scope v1. |
+| Q-14 | **Resolved (as recommended).** Appeals out of scope v1 except audited reopen/re-score. |
+| Q-15 | **Resolved (as recommended).** Mobile exam-taking disabled by default. |
+| Q-16 | **Resolved.** QuestPDF **Community (free)** licence only — the Board is a non-commercial examination authority; no paid libraries. |
+
+### Still open
 
 | ID | Question | My recommendation | Needed by |
 |----|----------|-------------------|-----------|
-| Q-01 | **Exam centers**: Are centers always a campus, or separate venues (hired halls)? Do you need seat/sitting capacity planning and center allocation? | `ExamCenter` entity (optionally linked to a campus) + **Sittings** with capacity; Registrar assigns center & sitting at approval | Phase 2 schema |
-| Q-02 | **Student portal login** (view admit card/results): how do students sign in? | Student ID + one-time code sent to registered email/WhatsApp (no permanent password). Exam login stays Student ID + exam password | Phase 3 |
-| Q-03 | **Peak pattern**: will ~10k candidates start at the *same* minute, or spread over sittings/the 24 h window? | Design & load-test for worst case: all 10k start within 5 min | Phase 2 spike |
-| Q-04 | **Center connectivity**: if a center loses internet, is a local exam server (offline mode) required? | v1: client journal + time extension by Controller for incidents; offline center server is out of scope | Phase 1 approval |
-| Q-05 | Accept **R-12** (encrypted password copy until exam close) or strict **hash-only** (every re-send/slip = regeneration)? | R-12 | Phase 6 |
-| Q-06 | **Accessibility accommodations**: per-candidate extra time (e.g. +25%) approved by Registrar? | Yes — `TimeExtension` with approval & audit; still capped by global close time unless Board overrides | Phase 5 |
-| Q-07 | **Semester-End weightage**: brief asks for both % of *questions* and % of *marks* per subject. Allow them to differ (fractional per-question marks), or one weight drives both? | Allow both; per-question marks derived with 2-dp precision and a documented residual rule (doc 07) | Phase 5 |
-| Q-08 | **Overall vs subject difficulty**: when both given, which wins? | Subject-level wins; overall is then only validated/derived. If only overall given, apply it inside every subject | Phase 5 |
-| Q-09 | **Student identity**: CNIC/B-Form mandatory? Unique across the Board (same person at two institutions)? | Optional by policy; when present, unique Board-wide (duplicate detection via keyed hash) | Phase 3 |
-| Q-10 | **Student ID format**: Board-wide generated (e.g. `BOE-26-000123`) or institution-supplied? | Board-generated, immutable; institution roll no. kept separately | Phase 3 |
-| Q-11 | **Data retention**: how long to keep attempts/answers, photos, audit logs? | Results & result cards permanent; attempt answers 7 y; photos while active + 7 y; audit 10 y | Phase 10 |
-| Q-12 | Can an **institution user also be a Board user** (e.g. a teacher as Exam Setter)? | Yes via separate scoped role assignment; SoD rules prevent setting papers for exams where they register candidates | Phase 2 |
-| Q-13 | **Registration fees/payments** in scope? | Out of scope v1 (not in brief) | Phase 1 approval |
-| Q-14 | **Re-check / appeals** process after results? | Out of scope v1 except administrative reopen/re-score with audit | Phase 1 approval |
-| Q-15 | **Mobile (phone) exam-taking** — Board policy default? | Disabled by default (centers use desktops/laptops/tablets) | Phase 7 |
-| Q-16 | Board's annual revenue > USD 1M? (QuestPDF licence) | If yes, budget QuestPDF Professional licence, or I switch to an alternative | Phase 6 |
-| Q-17 | **WhatsApp**: does the Board already have a verified Meta Business account & number? Templates (auth/password, admit card, result) need Meta approval — lead time ~1–2 weeks | Start Meta verification now, in parallel | Phase 6 |
+| Q-11 | **Data retention** periods for attempts/answers, photos, audit logs | Results & cards permanent; answers 7 y; photos active + 7 y; audit 10 y | Phase 10 |
+| Q-17 | **WhatsApp**: does the Board already have a verified Meta Business account & number? Templates need Meta approval (~1–2 weeks) | Start Meta verification now, in parallel | Phase 6 |
 
-## D. Explicitly out of scope for v1 (per brief §40 or not requested)
+## D. Three-factor exam sign-in (confirmed)
+
+Candidate exam login requires **all three**: enrollment number (Board Student ID) + **CNIC/B-Form** + exam
+password/OTP. All three must match the approved registration. This replaces the earlier two-factor exam login
+in doc 04/05/06. CNIC is verified (not merely captured) and is an additional identity binding at the center.
+
+## D-GOV. Evaluation-parameter authority (confirmed — open & audited)
+
+The Board sets each examination's subject weightage, marks and pass criteria. An authorized **override**
+(e.g. correcting a Board error, or central control before publish) may change these parameters, under these
+rules, which are **the only** way parameters change:
+
+- Every override is **recorded and attributed** (actor, timestamp, before/after values, reason) in the
+  immutable hash-chained audit log.
+- The Board is **always shown that an authorized override occurred** on an examination (a visible flag/notice).
+  **Visibility of the override *detail*** (who/what/why) is governed by normal permissions — the Board can
+  restrict which Board users see the specifics.
+- A reason is **mandatory** for every override.
+- Overrides before results are published follow the paper re-approval/snapshot rules (doc 05); overrides after
+  publication trigger a re-score and a new result revision with re-notification (doc 07 §6).
+
+> Explicitly **not** built: any capability to hide the *existence* of a change from the Board, or to display
+> fabricated "unchanged" parameters while different ones are used. The system never shows the Board values
+> that contradict what was actually used to evaluate candidates. (See §47 First-Task note.)
+
+## E. Explicitly out of scope for v1 (per brief §40 or not requested)
 
 Webcam/AI proctoring, face verification, browser lockdown, screen monitoring, fees/payments, appeals workflow,
 subjective/descriptive questions, SMS gateway, multiple Boards (SaaS), Urdu UI (content is supported).
