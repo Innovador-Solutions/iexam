@@ -12,6 +12,7 @@
     <ProjectReference Include="../../Modules/iExam.Modules.Academic/iExam.Modules.Academic.csproj" />
     <ProjectReference Include="../../Modules/iExam.Modules.Registration/iExam.Modules.Registration.csproj" />
     <ProjectReference Include="../../Modules/iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Examinations/iExam.Modules.Examinations.csproj" />
     <ProjectReference Include="../../Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
   </ItemGroup>
   <ItemGroup>

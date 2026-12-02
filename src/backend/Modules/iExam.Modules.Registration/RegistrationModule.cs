@@ -17,6 +17,7 @@ public static class RegistrationModule
         services.AddScoped<StudentService>();
         services.AddScoped<EnrollmentService>();
         services.AddScoped<EligibilityService>();
+        services.AddScoped<ExamRegistrationService>();
         return services;
     }
 }

@@ -1188,6 +1188,570 @@ namespace iExam.Hosts.Migrator.Migrations
                     b.ToTable("LoadExams", "dlv");
                 });
 
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.ExamPaper", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<long>("CourseVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ExamType")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("PublicId");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("ExamPapers", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.ExamPaperVersion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("AllowBackNavigation")
+                        .HasColumnType("bit");
+
+                    b.Property<long?>("CheckerUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("ComprehensivePassPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ExamPaperId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MultiAnswerPolicy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("NegativeMarking")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("OrderingMode")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PaperMode")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PassingPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long?>("SetterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("ShuffleOptions")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalMarks")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<int>("TotalQuestions")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("PublicId");
+
+                    b.HasIndex("ExamPaperId", "VersionNo")
+                        .IsUnique();
+
+                    b.ToTable("ExamPaperVersions", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.Examination", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("ConventionVersion")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("DurationRuleApplies")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("LastStartUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("MaxAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MinMonthsRule")
+                        .HasPrecision(6, 3)
+                        .HasColumnType("decimal(6,3)");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PaperVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("RegistrationClosesUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("RegistrationOpensUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("RequireAttendance")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ResultReleasePolicy")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTimeOffset>("WindowClosesUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("WindowOpensUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("PublicId");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Examinations", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.ExaminationSemester", b =>
+                {
+                    b.Property<long>("ExaminationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SemesterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SemesterNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("ExaminationId", "SemesterId");
+
+                    b.ToTable("ExaminationSemesters", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperApproval", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Action")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("AtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Comments")
+                        .HasMaxLength(2000)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<long>("PaperVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaperVersionId");
+
+                    b.ToTable("PaperApprovals", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperRule", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MarksPerQuestion")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<decimal>("NegativeMarksPerQuestion")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<long>("PaperVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("int");
+
+                    b.Property<long>("SubjectId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("TopicId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaperVersionId", "SubjectId", "Difficulty", "TopicId")
+                        .IsUnique()
+                        .HasFilter("[TopicId] IS NOT NULL");
+
+                    b.ToTable("PaperRules", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperSemester", b =>
+                {
+                    b.Property<long>("PaperVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SemesterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("PaperVersionId", "SemesterId");
+
+                    b.ToTable("PaperSemesters", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperSnapshot", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("FrozenAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("PaperVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("PoolSize")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("SnapshotHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("PublicId");
+
+                    b.HasIndex("PaperVersionId")
+                        .IsUnique();
+
+                    b.ToTable("PaperSnapshots", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperSubject", b =>
+                {
+                    b.Property<long>("PaperVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SubjectId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MarksPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("MinPassPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("QuestionPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("PaperVersionId", "SubjectId");
+
+                    b.ToTable("PaperSubjects", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.Sitting", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ExamVenueId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ExaminationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("LastStartUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<long?>("SetByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("StartsUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("PublicId");
+
+                    b.HasIndex("ExaminationId", "ExamVenueId")
+                        .IsUnique();
+
+                    b.ToTable("Sittings", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.SnapshotOption", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<byte>("CanonicalIndex")
+                        .HasColumnType("tinyint");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("SnapshotQuestionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SnapshotQuestionId");
+
+                    b.ToTable("SnapshotOptions", "exam");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.SnapshotQuestion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("LockOptionOrder")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Marks")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<decimal>("NegativeMarks")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("QuestionVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("RuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SnapshotId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SubjectId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SnapshotId", "SubjectId", "Difficulty");
+
+                    b.ToTable("SnapshotQuestions", "exam");
+                });
+
             modelBuilder.Entity("iExam.Modules.Identity.Domain.Permission", b =>
                 {
                     b.Property<string>("Code")
@@ -2306,6 +2870,90 @@ namespace iExam.Hosts.Migrator.Migrations
                     b.ToTable("EnrollmentDocuments", "reg");
                 });
 
+            modelBuilder.Entity("iExam.Modules.Registration.Domain.ExamRegistration", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("ApprovedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ApprovedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("AttemptNo")
+                        .HasColumnType("int");
+
+                    b.Property<long>("CampusId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CourseEnrollmentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("EligibilityEvaluationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ExaminationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("InstitutionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ModifiedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<long?>("SittingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<long>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("PublicId");
+
+                    b.HasIndex("ExaminationId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ExamRegistration_Active")
+                        .HasFilter("[Status] < 2");
+
+                    b.HasIndex("ExaminationId", "StudentId", "AttemptNo")
+                        .IsUnique();
+
+                    b.HasIndex("InstitutionId", "ExaminationId", "Status");
+
+                    b.ToTable("ExamRegistrations", "reg");
+                });
+
             modelBuilder.Entity("iExam.Modules.Registration.Domain.Student", b =>
                 {
                     b.Property<long>("Id")
@@ -2488,6 +3136,87 @@ namespace iExam.Hosts.Migrator.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.ExamPaperVersion", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.ExamPaper", null)
+                        .WithMany("Versions")
+                        .HasForeignKey("ExamPaperId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.ExaminationSemester", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.Examination", null)
+                        .WithMany("Semesters")
+                        .HasForeignKey("ExaminationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperApproval", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.ExamPaperVersion", null)
+                        .WithMany("Approvals")
+                        .HasForeignKey("PaperVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperRule", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.ExamPaperVersion", null)
+                        .WithMany("Rules")
+                        .HasForeignKey("PaperVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperSemester", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.ExamPaperVersion", null)
+                        .WithMany("Semesters")
+                        .HasForeignKey("PaperVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperSubject", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.ExamPaperVersion", null)
+                        .WithMany("Subjects")
+                        .HasForeignKey("PaperVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.Sitting", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.Examination", null)
+                        .WithMany("Sittings")
+                        .HasForeignKey("ExaminationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.SnapshotOption", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.SnapshotQuestion", null)
+                        .WithMany("Options")
+                        .HasForeignKey("SnapshotQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.SnapshotQuestion", b =>
+                {
+                    b.HasOne("iExam.Modules.Examinations.Domain.PaperSnapshot", null)
+                        .WithMany("Questions")
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("iExam.Modules.Identity.Domain.RolePermission", b =>
                 {
                     b.HasOne("iExam.Modules.Identity.Domain.Permission", null)
@@ -2584,6 +3313,39 @@ namespace iExam.Hosts.Migrator.Migrations
             modelBuilder.Entity("iExam.Modules.Delivery.Domain.CandidatePaper", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.ExamPaper", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.ExamPaperVersion", b =>
+                {
+                    b.Navigation("Approvals");
+
+                    b.Navigation("Rules");
+
+                    b.Navigation("Semesters");
+
+                    b.Navigation("Subjects");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.Examination", b =>
+                {
+                    b.Navigation("Semesters");
+
+                    b.Navigation("Sittings");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.PaperSnapshot", b =>
+                {
+                    b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("iExam.Modules.Examinations.Domain.SnapshotQuestion", b =>
+                {
+                    b.Navigation("Options");
                 });
 
             modelBuilder.Entity("iExam.Modules.Identity.Domain.SecurityRole", b =>
