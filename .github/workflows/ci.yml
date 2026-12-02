@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build & unit test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore iExam.slnx
+      - name: Build
+        run: dotnet build iExam.slnx -c Release --no-restore
+      - name: Unit tests
+        run: dotnet test tests/iExam.Tests.Unit/iExam.Tests.Unit.csproj -c Release --no-build
+
+  migration-smoke:
+    name: Migration + RLS smoke (SQL Server)
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Your_strong_Pass123"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Your_strong_Pass123 -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s --health-timeout 5s --health-retries 15 --health-start-period 30s
+    defaults:
+      run:
+        working-directory: src/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Apply migrations, SQL scripts and seed
+        env:
+          ConnectionStrings__Default: "Server=localhost,1433;Database=iexam;User Id=sa;Password=Your_strong_Pass123;TrustServerCertificate=True;Encrypt=True"
+          Seed__BoardAdmin__Password: "Board#Admin123!"
+          Seed__SuperAdmin__Password: "Super#Admin123!"
+        run: dotnet run --project Hosts/iExam.Hosts.Migrator/iExam.Hosts.Migrator.csproj -c Release

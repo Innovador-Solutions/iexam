@@ -19,4 +19,4 @@ public sealed record AnswerEntry(short SlotNo, int SelectedMask, bool MarkedForR
 public sealed record SaveAnswersRequest(IReadOnlyList<AnswerEntry> Entries);
 public sealed record SaveResponse(int AckedSeq, DateTimeOffset ServerNowUtc);
 
-public sealed record SubmitResponse(decimal TotalMarks, decimal Obtained, decimal Percent, byte Outcome, bool AlreadyFinal);
+public sealed record SubmitResponse(decimal TotalMarks, decimal Obtained, decimal Percent, int Outcome, bool AlreadyFinal);

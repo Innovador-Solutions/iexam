@@ -1,0 +1,65 @@
+using iExam.Hosts.Api;
+using iExam.Hosts.Api.Endpoints;
+using iExam.Infrastructure;
+using iExam.Infrastructure.Execution;
+using iExam.Modules.Identity;
+using iExam.Modules.Organization;
+using iExam.SharedKernel.Multitenancy;
+using iExam.Web.Context;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Scalar.AspNetCore;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configuration).WriteTo.Console());
+
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? Environment.GetEnvironmentVariable("IEXAM_CONNECTION")
+    ?? throw new InvalidOperationException("No connection string configured.");
+
+builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddIdentityModule();
+builder.Services.AddOrganizationModule();
+
+// HTTP-scoped tenant/execution context derived from the authenticated principal (override Infrastructure defaults).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
+builder.Services.AddScoped<IExecutionContext, HttpExecutionContext>();
+
+builder.Services.AddAuthentication(AuthSchemes.Staff)
+    .AddCookie(AuthSchemes.Staff, o => ConfigureCookie(o, "__Host-iexam"))
+    .AddCookie(AuthSchemes.PlatformAdmin, o => ConfigureCookie(o, "__Host-iexam-console"));
+
+builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi();
+builder.Services.AddHealthChecks();
+
+var app = builder.Build();
+app.UseSerilogRequestLogging();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/ready");
+app.MapOpenApi();
+app.MapScalarApiReference();
+
+app.MapAuthEndpoints();
+app.MapOrganizationEndpoints();
+
+app.Run();
+
+static void ConfigureCookie(CookieAuthenticationOptions o, string name)
+{
+    o.Cookie.Name = name;
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SameSite = SameSiteMode.Strict;
+    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    o.SlidingExpiration = true;
+    o.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+    // APIs: return status codes instead of redirecting to a login page.
+    o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
+    o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
+}
+
+public partial class Program;

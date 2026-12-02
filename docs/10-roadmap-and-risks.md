@@ -7,8 +7,8 @@ is pulled into Phase 2** (R-19). That risk should not wait until Phase 10.
 
 | Phase | Scope | Exit criteria (demonstrable) |
 |-------|-------|------------------------------|
-| **1** Requirements & architecture | This pack | Your approval + answers to open questions |
-| **2** Foundation + engine spike | Solution skeleton, CI, Docker dev env (SQL Server, Redis, Azurite, Mailpit), schemas & migrations, Identity (staff + platform admin + MFA), RBAC/scopes, tenant context + query filters + RLS, audit, settings, outbox, Hangfire. **Spike:** minimal attempt/answers/submit endpoints + k6 Scenario C/D at 10k on a staging SKU | Isolation test suite green; audit for all Phase-2 actions; spike report with measured P95 |
+| **1** ✅ Requirements & architecture | This pack | Approved + open questions resolved (2026-12-02) |
+| **2** 🟢 Foundation + engine spike | Solution skeleton, CI, Docker dev env (SQL Server, Redis, Azurite, Mailpit), schemas & migrations, Identity (staff + platform admin), RBAC/scopes, tenant context + query filters + RLS, audit, settings, outbox, Hangfire. **Spike:** attempt/autosave/submit + k6 | **Delivered:** builds green; migration+RLS+procs+seed verified on SQL Server 2022; spike at 800 VUs — autosave p95 60 ms, 0 lost ACKs, 0 duplicate results ([report](load-test-reports/phase2-spike.md)); RLS cross-tenant read/write blocked; answer-key-leak test green. **Remaining for Phase 2 close:** staff MFA enforcement, full isolation/integration test suite at 10k on a staging SKU |
 | **3** Academic & students | Institutions, campuses, centers, courses/versions/semesters/subjects, students, photos, Excel student import | Acceptance §50 Academic + Student (registration) |
 | **4** Question bank | 3 question types, versions/workflow, images, Excel templates (with samples & instructions), import preview, error report | Acceptance §50 Question Bank |
 | **5** Examinations | Papers (Modular/Semester-End, Fixed/Pool), distribution editor, availability validation, approval workflow, snapshot, scheduling, sittings, registrations & approvals, retakes | Acceptance §50 Examination |

@@ -89,5 +89,6 @@ internal sealed class AttemptScoreConfig : IEntityTypeConfiguration<AttemptScore
     {
         b.ToTable("AttemptScores", "dlv");
         b.HasKey(x => x.AttemptId);
+        b.Property(x => x.AttemptId).ValueGeneratedNever();  // 1:1 with Attempt, not an identity
     }
 }

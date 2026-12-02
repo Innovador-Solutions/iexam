@@ -26,9 +26,9 @@ CREATE OR ALTER PROCEDURE dlv.usp_StartAttempt
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @now datetime2(3) = SYSUTCDATETIME();
+    DECLARE @now datetimeoffset(3) = TODATETIMEOFFSET(SYSUTCDATETIME(), 0);
 
-    DECLARE @examId bigint, @duration int, @opens datetime2(3), @lastStart datetime2(3), @closes datetime2(3);
+    DECLARE @examId bigint, @duration int, @opens datetimeoffset(3), @lastStart datetimeoffset(3), @closes datetimeoffset(3);
     SELECT @examId = e.Id, @duration = e.DurationMinutes,
            @opens = e.WindowOpensUtc, @lastStart = e.LastStartUtc, @closes = e.WindowClosesUtc
     FROM dlv.LoadCandidates c
@@ -54,14 +54,14 @@ BEGIN
 
     IF @now < @opens OR @now > @lastStart BEGIN THROW 50004, 'OUTSIDE_START_WINDOW', 1; END;
 
-    DECLARE @deadline datetime2(3) = DATEADD(MINUTE, @duration, @now);
+    DECLARE @deadline datetimeoffset(3) = DATEADD(MINUTE, @duration, @now);
     IF @deadline > @closes SET @deadline = @closes;  -- never run past the global close
 
     BEGIN TRY
-        INSERT dlv.Attempts (RegistrationId, CandidatePaperId, Status, StartedAtUtc, DeadlineUtc)
+        INSERT dlv.Attempts (PublicId, RegistrationId, CandidatePaperId, Status, StartedAtUtc, DeadlineUtc)
         OUTPUT inserted.Id, inserted.PublicId, inserted.StartedAtUtc, inserted.DeadlineUtc,
                @now AS ServerNowUtc, CAST(0 AS bit) AS Resumed
-        VALUES (@CandidateId, @paperId, 0, @now, @deadline);
+        VALUES (NEWID(), @CandidateId, @paperId, 0, @now, @deadline);
     END TRY
     BEGIN CATCH
         -- Lost a race on the one-in-progress unique index: return the winner.
@@ -86,8 +86,8 @@ CREATE OR ALTER PROCEDURE dlv.usp_SaveAnswers
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @now datetime2(3) = SYSUTCDATETIME();
-    DECLARE @status tinyint, @deadline datetime2(3);
+    DECLARE @now datetimeoffset(3) = TODATETIMEOFFSET(SYSUTCDATETIME(), 0);
+    DECLARE @status tinyint, @deadline datetimeoffset(3);
 
     SELECT @status = Status, @deadline = DeadlineUtc FROM dlv.Attempts WHERE Id = @AttemptId;
     IF @status IS NULL BEGIN THROW 50010, 'ATTEMPT_NOT_FOUND', 1; END;
@@ -117,7 +117,7 @@ CREATE OR ALTER PROCEDURE dlv.usp_SubmitAttempt
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @now datetime2(3) = SYSUTCDATETIME();
+    DECLARE @now datetimeoffset(3) = TODATETIMEOFFSET(SYSUTCDATETIME(), 0);
     DECLARE @newStatus tinyint = CASE WHEN @Reason = 1 THEN 2 ELSE 1 END;
 
     UPDATE dlv.Attempts
@@ -167,7 +167,7 @@ BEGIN
     UPDATE dlv.Attempts SET Status = 4 WHERE Id = @AttemptId;  -- Scored
 
     SELECT @total AS TotalMarks, @obtained AS Obtained, CAST(@percent AS decimal(5,2)) AS [Percent],
-           @outcome AS Outcome, CAST(0 AS bit) AS AlreadyFinal;
+           CAST(@outcome AS int) AS Outcome, CAST(0 AS bit) AS AlreadyFinal;
 END
 GO
 
@@ -180,7 +180,7 @@ CREATE OR ALTER PROCEDURE dlv.usp_SweepExpiredAttempts
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @now datetime2(3) = SYSUTCDATETIME();
+    DECLARE @now datetimeoffset(3) = TODATETIMEOFFSET(SYSUTCDATETIME(), 0);
     DECLARE @ids TABLE (Id bigint PRIMARY KEY);
 
     INSERT @ids (Id)

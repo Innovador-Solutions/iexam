@@ -12,7 +12,7 @@ using iExam.Infrastructure.Persistence;
 namespace iExam.Hosts.Migrator.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261202050152_Initial")]
+    [Migration("20261202051423_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -645,10 +645,7 @@ namespace iExam.Hosts.Migrator.Migrations
             modelBuilder.Entity("iExam.Modules.Delivery.Domain.AttemptScore", b =>
                 {
                     b.Property<long>("AttemptId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AttemptId"));
 
                     b.Property<decimal>("Obtained")
                         .HasPrecision(18, 2)

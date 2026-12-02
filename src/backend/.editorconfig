@@ -37,6 +37,7 @@ dotnet_diagnostic.CA1873.severity = none   # log-argument evaluation (non-hot st
 dotnet_diagnostic.CA1308.severity = none   # ToLowerInvariant for NuGet/host ids
 dotnet_diagnostic.CA1720.severity = none   # enum members named String/Integer/Decimal
 dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1305.severity = none   # IFormatProvider on logging sinks; numeric parsing uses InvariantCulture explicitly
 
 # Generated EF Core migrations: do not enforce analyzers/warnings-as-errors on generated code.
 [**/Migrations/*.cs]

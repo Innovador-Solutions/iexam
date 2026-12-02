@@ -27,24 +27,6 @@ namespace iExam.Hosts.Migrator.Migrations
                 name: "sec");
 
             migrationBuilder.CreateTable(
-                name: "AttemptScores",
-                schema: "dlv",
-                columns: table => new
-                {
-                    AttemptId = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TotalMarks = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    Obtained = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    Percent = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    Outcome = table.Column<int>(type: "int", nullable: false),
-                    ScoredAtUtc = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_AttemptScores", x => x.AttemptId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Attempts",
                 schema: "dlv",
                 columns: table => new
@@ -65,6 +47,23 @@ namespace iExam.Hosts.Migrator.Migrations
                 {
                     table.PrimaryKey("PK_Attempts", x => x.Id);
                     table.UniqueConstraint("AK_Attempts_PublicId", x => x.PublicId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AttemptScores",
+                schema: "dlv",
+                columns: table => new
+                {
+                    AttemptId = table.Column<long>(type: "bigint", nullable: false),
+                    TotalMarks = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Obtained = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Percent = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Outcome = table.Column<int>(type: "int", nullable: false),
+                    ScoredAtUtc = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AttemptScores", x => x.AttemptId);
                 });
 
             migrationBuilder.CreateTable(
@@ -782,11 +781,11 @@ namespace iExam.Hosts.Migrator.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "AttemptScores",
+                name: "Attempts",
                 schema: "dlv");
 
             migrationBuilder.DropTable(
-                name: "Attempts",
+                name: "AttemptScores",
                 schema: "dlv");
 
             migrationBuilder.DropTable(

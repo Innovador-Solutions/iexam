@@ -642,10 +642,7 @@ namespace iExam.Hosts.Migrator.Migrations
             modelBuilder.Entity("iExam.Modules.Delivery.Domain.AttemptScore", b =>
                 {
                     b.Property<long>("AttemptId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AttemptId"));
 
                     b.Property<decimal>("Obtained")
                         .HasPrecision(18, 2)

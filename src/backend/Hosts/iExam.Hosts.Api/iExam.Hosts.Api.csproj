@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>iExam.Hosts.Api</AssemblyName>
+    <RootNamespace>iExam.Hosts.Api</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/iExam.SharedKernel/iExam.SharedKernel.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/iExam.Web/iExam.Web.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Organization/iExam.Modules.Organization.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+</Project>
