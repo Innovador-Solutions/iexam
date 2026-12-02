@@ -7,6 +7,7 @@ using iExam.Modules.Delivery;
 using iExam.Modules.Identity;
 using iExam.Modules.Organization;
 using iExam.Modules.Examinations;
+using iExam.Modules.Notifications;
 using iExam.Modules.QuestionBank;
 using iExam.Modules.Registration;
 using iExam.SharedKernel.Multitenancy;
@@ -35,6 +36,7 @@ builder.Services.AddAcademicModule();
 builder.Services.AddRegistrationModule();
 builder.Services.AddQuestionBankModule();
 builder.Services.AddExaminationsModule();
+builder.Services.AddNotificationsModule();
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
 
 using var host = builder.Build();

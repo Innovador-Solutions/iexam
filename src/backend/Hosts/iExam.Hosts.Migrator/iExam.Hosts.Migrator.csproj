@@ -14,6 +14,7 @@
     <ProjectReference Include="../../Modules/iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
     <ProjectReference Include="../../Modules/iExam.Modules.Examinations/iExam.Modules.Examinations.csproj" />
     <ProjectReference Include="../../Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Notifications/iExam.Modules.Notifications.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />

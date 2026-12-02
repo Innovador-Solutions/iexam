@@ -14,5 +14,6 @@ public static class ModuleBootstrap
         ModelRegistry.Register(typeof(iExam.Modules.QuestionBank.QuestionBankModule).Assembly);
         ModelRegistry.Register(typeof(iExam.Modules.Examinations.ExaminationsModule).Assembly);
         ModelRegistry.Register(typeof(iExam.Modules.Delivery.DeliveryModule).Assembly);
+        ModelRegistry.Register(typeof(iExam.Modules.Notifications.NotificationsModule).Assembly);
     }
 }

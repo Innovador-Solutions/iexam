@@ -13,6 +13,7 @@
     <ProjectReference Include="../../Modules/iExam.Modules.Registration/iExam.Modules.Registration.csproj" />
     <ProjectReference Include="../../Modules/iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
     <ProjectReference Include="../../Modules/iExam.Modules.Examinations/iExam.Modules.Examinations.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Notifications/iExam.Modules.Notifications.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />

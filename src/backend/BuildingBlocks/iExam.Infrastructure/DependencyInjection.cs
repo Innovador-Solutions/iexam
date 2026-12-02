@@ -36,6 +36,11 @@ public static class DependencyInjection
         services.AddSingleton(fileOptions);
         services.AddSingleton<IFileStore, LocalFileStore>();
 
+        var credentialOptions = new ExamCredentialOptions();
+        configuration?.GetSection(ExamCredentialOptions.SectionName).Bind(credentialOptions);
+        services.AddSingleton(credentialOptions);
+        services.AddSingleton<IExamCredentialProtector, ExamCredentialProtector>();
+
         // Safe defaults; replaced per request by the host's HTTP-scoped implementations.
         services.AddScoped<ITenantContext>(_ => EmptyTenantContext.Instance);
         services.AddScoped<IExecutionContext, SystemExecutionContext>();
