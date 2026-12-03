@@ -27,6 +27,30 @@ public static class ExaminationEndpoints
 {
     public static void MapExaminationEndpoints(this IEndpointRouteBuilder app)
     {
+        // --- List examinations (summary) for the staff console's exam picker. Examinations are Board-defined
+        // (not institution-scoped); registrations/results are what RLS scopes. Supports an optional status filter. ---
+        app.MapGet("/api/v1/examinations", async (int? status, AppDbContext db, CancellationToken ct) =>
+        {
+            var query = db.Set<Examination>().AsNoTracking().AsQueryable();
+            if (status is not null)
+            {
+                query = query.Where(e => (int)e.Status == status);
+            }
+
+            var rows = await query
+                .OrderByDescending(e => e.WindowOpensUtc)
+                .Select(e => new
+                {
+                    e.PublicId, e.Code, e.Title, Kind = e.Kind.ToString(), Status = e.Status.ToString(),
+                    StatusCode = (int)e.Status, e.RegistrationOpensUtc, e.RegistrationClosesUtc,
+                    e.WindowOpensUtc, e.WindowClosesUtc, ResultReleasePolicy = e.ResultReleasePolicy.ToString()
+                })
+                .Take(500)
+                .ToListAsync(ct);
+
+            return Results.Ok(rows);
+        }).RequireAuthorization(Policy.Permission(Permissions.ReportsView));
+
         app.MapPost("/api/v1/examinations", async (CreateExaminationApi r, AppDbContext db, ExaminationService svc) =>
         {
             var semesters = new List<SemesterScope>();
