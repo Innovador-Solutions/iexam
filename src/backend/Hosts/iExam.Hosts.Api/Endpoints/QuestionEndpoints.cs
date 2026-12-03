@@ -78,8 +78,26 @@ public static class QuestionEndpoints
                 }
             }
 
-            return Results.Ok(await q.OrderBy(x => x.Code)
-                .Select(x => new { x.PublicId, x.Code, Status = x.Status.ToString() }).ToListAsync());
+            var rows = await (
+                from x in q
+                join v in db.Set<QuestionVersion>().AsNoTracking() on x.CurrentVersionId equals v.Id into vj
+                from v in vj.DefaultIfEmpty()
+                join s in db.Set<Subject>().AsNoTracking() on x.SubjectId equals s.Id into sj
+                from s in sj.DefaultIfEmpty()
+                orderby x.Code
+                select new
+                {
+                    x.PublicId,
+                    x.Code,
+                    Status = x.Status.ToString(),
+                    Type = v != null ? (int?)v.Type : null,
+                    Text = v != null ? v.Text : null,
+                    Difficulty = v != null ? (int?)v.Difficulty : null,
+                    Marks = v != null ? (decimal?)v.Marks : null,
+                    SubjectCode = s != null ? s.Code : null
+                }).Take(1000).ToListAsync();
+
+            return Results.Ok(rows);
         }).RequireAuthorization(Policy.Permission(Permissions.QuestionsView));
 
         // --- Excel import ---

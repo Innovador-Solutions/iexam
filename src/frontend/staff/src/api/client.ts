@@ -2,10 +2,13 @@ import type {
   AuditDetail,
   AuditQuery,
   AuditRow,
+  CreateQuestionInput,
   ExamLiveRow,
   ExaminationRow,
+  QuestionRow,
   ResultsSummary,
   Session,
+  SubjectRow,
   SystemHealth,
 } from "./types";
 
@@ -90,6 +93,15 @@ export const api = {
   releaseResult: (resultPublicId: string) =>
     request<void>(`/results/${resultPublicId}/release`, { method: "POST" }),
   exportResultsUrl: (examPublicId: string) => `${BASE}/examinations/${examPublicId}/results/export`,
+
+  // --- Question bank ---
+  subjects: () => request<SubjectRow[]>("/subjects"),
+  questions: (subjectPublicId?: string) => request<QuestionRow[]>(`/questions${qs({ subjectPublicId })}`),
+  createQuestion: (subjectPublicId: string, body: CreateQuestionInput) =>
+    request<{ publicId: string }>(`/subjects/${subjectPublicId}/questions`, { method: "POST", body: JSON.stringify(body) }),
+  submitQuestion: (publicId: string) => request<void>(`/questions/${publicId}/submit`, { method: "POST" }),
+  reviewQuestion: (publicId: string, approve: boolean, comments?: string) =>
+    request<void>(`/questions/${publicId}/review`, { method: "POST", body: JSON.stringify({ approve, comments }) }),
 
   // --- Audit ---
   audit: (q: AuditQuery) =>

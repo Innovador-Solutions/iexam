@@ -102,3 +102,43 @@ export interface AuditQuery {
   skip?: number;
   take?: number;
 }
+
+// ---- Question bank ----
+export type QuestionType = 0 | 1 | 2; // TrueFalse, SingleChoice, MultipleChoice
+export type Difficulty = 0 | 1 | 2 | 3; // Easy, Medium, Difficult, Expert
+
+export interface SubjectRow {
+  publicId: string;
+  code: string;
+  title: string;
+  maxMarks: number;
+  passingMarks: number;
+}
+
+export interface QuestionRow {
+  publicId: string;
+  code: string;
+  status: string;
+  type: QuestionType | null;
+  text: string | null;
+  difficulty: Difficulty | null;
+  marks: number | null;
+  subjectCode: string | null;
+}
+
+export interface QuestionOptionInput {
+  label: string;
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface CreateQuestionInput {
+  code: string;
+  type: QuestionType;
+  text: string;
+  difficulty: Difficulty;
+  marks: number;
+  negativeMarks: number;
+  explanation?: string;
+  options: QuestionOptionInput[];
+}

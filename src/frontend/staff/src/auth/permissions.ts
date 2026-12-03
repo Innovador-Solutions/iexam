@@ -8,4 +8,8 @@ export const P = {
   ResultsExport: "results.export",
   AuditView: "audit.view",
   AuditOverrideDetail: "audit.view-override-detail",
+  QuestionsView: "questions.view",
+  QuestionsCreate: "questions.create",
+  QuestionsApprove: "questions.approve",
+  SubjectsManage: "subjects.manage",
 } as const;

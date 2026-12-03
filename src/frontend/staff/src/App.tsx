@@ -4,9 +4,10 @@ import { P } from "./auth/permissions";
 import { LoginScreen } from "./screens/LoginScreen";
 import { DashboardScreen } from "./screens/DashboardScreen";
 import { ExamsScreen } from "./screens/ExamsScreen";
+import { QuestionBankScreen } from "./screens/QuestionBankScreen";
 import { AuditScreen } from "./screens/AuditScreen";
 
-type Nav = "dashboard" | "exams" | "audit";
+type Nav = "dashboard" | "exams" | "questions" | "audit";
 
 export function App() {
   const { session, loading, logout, can } = useSession();
@@ -22,6 +23,7 @@ export function App() {
   const tabs: { key: Nav; label: string; show: boolean }[] = [
     { key: "dashboard", label: "Dashboard", show: can(P.MonitoringView) },
     { key: "exams", label: "Examinations", show: can(P.ReportsView) },
+    { key: "questions", label: "Question bank", show: can(P.QuestionsView) },
     { key: "audit", label: "Audit", show: can(P.AuditView) },
   ];
   const visible = tabs.filter((t) => t.show);
@@ -47,6 +49,7 @@ export function App() {
       <main className="content">
         {active === "dashboard" && <DashboardScreen />}
         {active === "exams" && <ExamsScreen />}
+        {active === "questions" && <QuestionBankScreen />}
         {active === "audit" && <AuditScreen />}
         {visible.length === 0 && <div className="card">You do not have access to any console sections.</div>}
       </main>
