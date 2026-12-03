@@ -17,7 +17,7 @@ public sealed class AnswerKeyLeakTests
     // returned by any candidate endpoint.
     private static readonly Type[] CandidateResponseTypes =
     [
-        typeof(PaperResponse), typeof(PaperItem), typeof(SavedAnswer),
+        typeof(PaperResponse), typeof(PaperItem), typeof(PaperOption), typeof(SavedAnswer),
         typeof(StartResponse), typeof(SaveResponse), typeof(SubmitResponse), typeof(LoginResponse)
     ];
 
@@ -46,6 +46,15 @@ public sealed class AnswerKeyLeakTests
     public void Paper_item_dto_exposes_only_display_fields()
     {
         var props = typeof(PaperItem).GetProperties().Select(p => p.Name).ToArray();
-        props.ShouldBe(["SlotNo", "Type", "OptionCount", "OptionOrder", "SubjectId"], ignoreOrder: true);
+        props.ShouldBe(["SlotNo", "Type", "OptionCount", "OptionOrder", "SubjectId", "Stem", "Options"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Paper_option_dto_exposes_only_index_and_text()
+    {
+        // The option the candidate sees carries its canonical index (to build the selection mask) and text —
+        // never an IsCorrect flag.
+        var props = typeof(PaperOption).GetProperties().Select(p => p.Name).ToArray();
+        props.ShouldBe(["CanonicalIndex", "Text"], ignoreOrder: true);
     }
 }
