@@ -30,8 +30,9 @@ flowchart TD
     D5 --> D6[Registration closes → papers locked<br/>candidate papers pre-generated]
   end
   subgraph Day[Exam day]
-    E1[QR scan → PRESENT] --> E2[Login Student ID + exam password]
-    E2 --> E3[Start: deadline fixed server-side]
+    E1[QR scan → PRESENT] --> E2[Login: enrollment no. + CNIC + password/OTP]
+    E2 --> E2b[Rules screen + acknowledge]
+    E2b --> E3[Click Start Exam: duration & deadline fixed server-side]
     E3 --> E4[Answer · autosave · navigate · review]
     E4 --> E5{Submit or deadline}
     E5 --> E6[Attempt locked]
@@ -145,7 +146,7 @@ stateDiagram-v2
 
 ### 4.4 Start validations (in order; first failure returns a specific error code)
 
-1. Credential valid (HMAC match, not expired/revoked, not locked by failures).
+1. Three-factor match: enrollment number + CNIC/B-Form + exam password (HMAC match), not expired/revoked, not locked by failures.
 2. Registration `Approved`; student & institution active.
 3. Examination `Live`; `now ∈ [WindowOpens, LastStart]` (and sitting's start window if sittings used).
 4. Attendance `Present` if `RequireAttendance` (default ON — supervised centers).

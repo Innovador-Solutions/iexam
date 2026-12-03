@@ -97,6 +97,24 @@ Defaults come from Board settings → overridable per course/semester → per pa
 TotalMarks 100, PassingPercent 50, subject minimum 40 % on Database.
 Obtained 58.5 → 58.50 %; Database subject 9/26 = 34.62 % → **FAIL** (subject rule), even though overall ≥ 50 %.
 
+## 3b. Comprehensive examinations — overall aggregate passing (client rule, overrides §3)
+
+For `Kind = Comprehensive` examinations (spanning multiple semesters), the outcome is decided **solely by the
+overall aggregate**, overriding the subject-minimum and any per-semester pass rules in §3:
+
+```
+TotalMax      = Σ max marks over all included subjects
+TotalObtained = Σ obtained marks
+Percent       = TotalObtained / TotalMax × 100
+Outcome       = PASS if Percent ≥ ComprehensivePassPercent (configured), else FAIL
+```
+
+No per-subject and no per-semester minimum is applied; a candidate is never auto-failed for one subject.
+Subject-wise and semester-wise marks are still computed and stored for reporting and academic history, and a
+PASS marks each included semester as passed for the prior-pass eligibility check. Semester-End and Modular
+exams are unaffected and keep their configured criteria (including optional subject minimums). See
+[doc 11 §7](11-enrollment-eligibility-and-comprehensive.md).
+
 ## 4. Grade bands (optional)
 
 `res.GradeBand(SchemeId, Code, MinPercent, Label)`; a scheme is attached at Board, course or paper level.

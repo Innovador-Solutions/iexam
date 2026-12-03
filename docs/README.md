@@ -20,6 +20,8 @@ its institutions and campuses, designed for **≥ 10,000 concurrent candidates**
 | 08 | [Performance & Load Testing](08-performance.md) | 10,000-candidate architecture (13), capacity model, load-test plan |
 | 09 | [Deployment, Backup & DR](09-deployment-and-dr.md) | Deployment architecture (14), backup, RPO/RTO |
 | 10 | [Roadmap & Risks](10-roadmap-and-risks.md) | Development phases (15), risks & mitigations (16) |
+| 11 | [Enrollment, Eligibility & Comprehensive Exams](11-enrollment-eligibility-and-comprehensive.md) | Course enrollment, Matric OCR + manual verification, 35.7-month rule, comprehensive-exam aggregate passing (client finalized rules, 2026-12-02) |
+| 12 | [Hardening & Operations](12-hardening-and-operations.md) | Phase 10: RLS extended to reg/res, HTTP security headers, login rate limiting, observability/metrics, health probes, 10k load profile, DR runbook |
 
 Architecture Decision Records live in [`adr/`](adr/).
 
@@ -29,7 +31,10 @@ Architecture Decision Records live in [`adr/`](adr/).
 |-------|----------|
 | Frontend | React + TypeScript SPA(s) |
 | Hosting | Azure, kept portable (containers, provider abstractions) |
-| Exam venue | Supervised exam centers only; QR attendance (PRESENT) required before start |
+| Exam venue | Supervised venues (campus or hired hall) from a reusable catalogue; QR attendance (PRESENT) required before start; Controller/Assistant sets each venue's exam time within the ≤24 h lifetime |
+| Exam timing | Duration starts when the student clicks **Start Exam** (after a mandatory rules screen); candidate finishes with **End Exam** |
+| Exam sign-in | Three factors: enrollment number + CNIC/B-Form + exam password/OTP |
+| Evaluation overrides | Open & audited: Board always sees that an authorized override occurred; detail-visibility is restrictable; concealment of changes is not built |
 | Paper model | Both **Fixed-shuffled** and **Per-candidate pool** — chosen per examination |
 | Result release | Board setting per examination: *Immediate* (default) or *Held until release* |
 | Tenancy | Single Board; Institutions (with Campuses) are tenants |
@@ -37,4 +42,8 @@ Architecture Decision Records live in [`adr/`](adr/).
 | Language | English UI; Unicode (incl. Urdu RTL) question content; PKT display time zone |
 | Grading | PASS/FAIL always; optional Board-defined grade bands |
 | Retakes | Configurable max attempts & result-selection policy |
+| PDF library | QuestPDF Community (free) only — no paid libraries |
+
+> Decisions refined 2026-12-02 (venue catalogue, timing, three-factor sign-in, evaluation-override governance,
+> retrievable passwords) are detailed in [00-decisions](00-decisions-and-clarifications.md).
 | Phase 1 output | Markdown in repo (this folder) |

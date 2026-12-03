@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>iExam.Modules.Monitoring</AssemblyName>
+    <RootNamespace>iExam.Modules.Monitoring</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/iExam.SharedKernel/iExam.SharedKernel.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Dapper" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="iExam.Tests.Unit" />
+  </ItemGroup>
+</Project>

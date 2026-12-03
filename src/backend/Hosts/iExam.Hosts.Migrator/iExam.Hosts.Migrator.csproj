@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>iExam.Hosts.Migrator</AssemblyName>
+    <RootNamespace>iExam.Hosts.Migrator</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/iExam.Web/iExam.Web.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Organization/iExam.Modules.Organization.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Academic/iExam.Modules.Academic.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Registration/iExam.Modules.Registration.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Examinations/iExam.Modules.Examinations.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Results/iExam.Modules.Results.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Notifications/iExam.Modules.Notifications.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Ship the SQL scripts next to the binary so they run after EF migrations. -->
+    <Content Include="../../sql/*.sql" Link="sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

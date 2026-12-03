@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>iExam.Hosts.Api</AssemblyName>
+    <RootNamespace>iExam.Hosts.Api</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/iExam.SharedKernel/iExam.SharedKernel.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/iExam.Web/iExam.Web.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Organization/iExam.Modules.Organization.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Academic/iExam.Modules.Academic.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Registration/iExam.Modules.Registration.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Examinations/iExam.Modules.Examinations.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Notifications/iExam.Modules.Notifications.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Results/iExam.Modules.Results.csproj" />
+    <ProjectReference Include="../../Modules/iExam.Modules.Monitoring/iExam.Modules.Monitoring.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>iExam.Modules.Examinations</AssemblyName>
+    <RootNamespace>iExam.Modules.Examinations</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/iExam.SharedKernel/iExam.SharedKernel.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
+    <ProjectReference Include="../iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+</Project>

@@ -68,7 +68,7 @@ per-tenant databases changes the resolver, not module code.
 | `PlatformAdmin` | Super Admins | Separate store `sec.PlatformAdmin`; password (≥ 14 chars, breached-password check) + **mandatory** TOTP or passkey (FIDO2) | Cookie `__Host-iexam-console`; 15 min idle / 8 h absolute; re-auth (step-up) for sensitive ops |
 | `Staff` | Board & institution users | ASP.NET Core Identity; MFA mandatory for Board roles, policy for institution roles | Cookie `__Host-iexam`; 30 min idle (configurable) |
 | `Student` | Students (portal) | Student ID + OTP via email/WhatsApp (Q-02) | Cookie; 30 min |
-| `ExamSession` | Candidates | Student ID + exam password → opaque 256-bit session token (hash stored) | Cookie on `exam.` host; valid until attempt end |
+| `ExamSession` | Candidates | **Three factors** — enrollment number + CNIC/B-Form + exam password/OTP, all matching the approved registration → opaque 256-bit session token (hash stored) | Cookie on `exam.` host; valid until attempt end |
 
 Common controls: account lockout (5 failures / 15 min, configurable), per-account and per-IP rate limits
 (**per-IP limits are high** for exam login because a whole center shares one NAT IP), credential-stuffing
@@ -132,6 +132,8 @@ Institution Admin (IA), Factotum (FAC), Student (STU). Super Admin has all, outs
 | papers.create / edit / submit | — | ◐ | — | — | — | — | — | — | — | — |
 | papers.review / approve / reject / return | — | — | ◐ | — | — | — | — | — | — | — |
 | examinations.schedule / publish / cancel | ● | — | — | ● | R | R | — | R | R | — |
+| venues.manage (catalogue) | ● | — | — | ● | R | R | — | — | — | — |
+| sittings.set-time (venue exam time within lifetime) | ● | — | — | ◐ | ● | ● | — | — | — | — |
 | students.create / edit / import | — | — | — | ◐ exceptions | — | — | — | ◐ | ◐ | — |
 | registrations.submit | — | — | — | — | — | — | — | ◐ | ◐ | — |
 | registrations.approve / reject | — | — | — | ● | — | — | — | — | — | — |
@@ -149,6 +151,24 @@ Institution Admin (IA), Factotum (FAC), Student (STU). Super Admin has all, outs
 | results.override | — | — | — | — | ● (+2nd approver) | — | — | — | — | — |
 | audit.view | ● | — | — | — | R exam | — | — | ◐ tenant | — | — |
 | reports.view | ● | — | — | ● | ● | ● | — | ◐ | ◐ | — |
+
+## 6a. Evaluation-parameter overrides (open & audited)
+
+Subject weightage, marks and pass criteria are set by the Board. The **only** way they subsequently change is
+an authorized override (`examinations.override-params`, granted to Controller / Board Admin / Super Admin),
+governed by the rules in `00-decisions §D-GOV`:
+
+- Change is written with before/after values, actor, timestamp and **mandatory reason** to the hash-chained
+  audit log, in the same transaction as the change.
+- The Board is **always notified that an authorized override occurred** on the examination (a non-hideable
+  flag on the examination record). The **detail** (who/what/why) is gated by `audit.view-override-detail`, so
+  the Board can restrict which of its users see specifics — but never the fact that a change happened.
+- Pre-publication overrides re-run paper re-approval/snapshot (doc 05); post-publication overrides re-score
+  and create a new result revision with re-notification (doc 07 §6).
+- The system has **no capability** to conceal that a change occurred, nor to present parameters that differ
+  from those actually used to evaluate candidates. Any attempt to read "current parameters" returns the real,
+  in-effect values. This is enforced by: a single source of truth for effective parameters, the
+  non-hideable override flag, and an architecture test asserting no "display vs effective" divergence path.
 
 ## 7. Exam integrity & answer-key protection
 

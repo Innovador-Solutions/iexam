@@ -1,0 +1,28 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/iExam.Infrastructure/iExam.Infrastructure.csproj" />
+    <Project Path="BuildingBlocks/iExam.SharedKernel/iExam.SharedKernel.csproj" />
+    <Project Path="BuildingBlocks/iExam.Web/iExam.Web.csproj" />
+  </Folder>
+  <Folder Name="/Hosts/">
+    <Project Path="Hosts/iExam.Hosts.Api/iExam.Hosts.Api.csproj" />
+    <Project Path="Hosts/iExam.Hosts.ExamApi/iExam.Hosts.ExamApi.csproj" />
+    <Project Path="Hosts/iExam.Hosts.Migrator/iExam.Hosts.Migrator.csproj" />
+    <Project Path="Hosts/iExam.Hosts.Worker/iExam.Hosts.Worker.csproj" />
+  </Folder>
+  <Folder Name="/Modules/">
+    <Project Path="Modules/iExam.Modules.Academic/iExam.Modules.Academic.csproj" />
+    <Project Path="Modules/iExam.Modules.Delivery/iExam.Modules.Delivery.csproj" />
+    <Project Path="Modules/iExam.Modules.Examinations/iExam.Modules.Examinations.csproj" />
+    <Project Path="Modules/iExam.Modules.Identity/iExam.Modules.Identity.csproj" />
+    <Project Path="Modules/iExam.Modules.Monitoring/iExam.Modules.Monitoring.csproj" />
+    <Project Path="Modules/iExam.Modules.Notifications/iExam.Modules.Notifications.csproj" />
+    <Project Path="Modules/iExam.Modules.Results/iExam.Modules.Results.csproj" />
+    <Project Path="Modules/iExam.Modules.Organization/iExam.Modules.Organization.csproj" />
+    <Project Path="Modules/iExam.Modules.QuestionBank/iExam.Modules.QuestionBank.csproj" />
+    <Project Path="Modules/iExam.Modules.Registration/iExam.Modules.Registration.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/iExam.Tests.Unit/iExam.Tests.Unit.csproj" />
+  </Folder>
+</Solution>
