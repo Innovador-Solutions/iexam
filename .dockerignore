@@ -1,0 +1,10 @@
+# Keep the Docker build context small and reproducible.
+**/node_modules
+**/dist
+**/bin
+**/obj
+**/.vite
+**/*.tsbuildinfo
+.git
+docs/load-test-reports
+**/.env

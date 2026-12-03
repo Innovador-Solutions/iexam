@@ -5,6 +5,8 @@ import react from "@vitejs/plugin-react";
 // with VITE_API_TARGET). The staff auth cookie is Secure+__Host-, so the dev Api must be served over HTTPS
 // (or the cookie's Secure policy relaxed for local dev) for a live login.
 export default defineConfig(() => ({
+  // Served under a sub-path in production (e.g. /console/). Set VITE_BASE at build time.
+  base: process.env.VITE_BASE ?? "/",
   plugins: [react()],
   server: {
     port: 5174,
