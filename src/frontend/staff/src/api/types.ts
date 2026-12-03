@@ -142,3 +142,38 @@ export interface CreateQuestionInput {
   explanation?: string;
   options: QuestionOptionInput[];
 }
+
+// ---- Papers ----
+export interface PaperVersionSummary {
+  publicId: string;
+  versionNo: number;
+  status: string;
+  mode: string;
+  totalQuestions: number;
+  totalMarks: number;
+  durationMinutes: number;
+  passingPercent: number;
+}
+
+export interface PaperRow {
+  publicId: string;
+  code: string;
+  title: string;
+  examType: string;
+  version: PaperVersionSummary | null;
+}
+
+export interface SubjectDistribution {
+  subjectId: number;
+  expectedQuestions: number;
+  ruleQuestions: number;
+  ruleMarks: number;
+}
+
+export interface PaperValidation {
+  isValid: boolean;
+  problems: string[];
+  distribution: SubjectDistribution[];
+}
+
+export type ReviewAction = "Approve" | "Reject" | "Return";

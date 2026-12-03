@@ -5,9 +5,10 @@ import { LoginScreen } from "./screens/LoginScreen";
 import { DashboardScreen } from "./screens/DashboardScreen";
 import { ExamsScreen } from "./screens/ExamsScreen";
 import { QuestionBankScreen } from "./screens/QuestionBankScreen";
+import { PapersScreen } from "./screens/PapersScreen";
 import { AuditScreen } from "./screens/AuditScreen";
 
-type Nav = "dashboard" | "exams" | "questions" | "audit";
+type Nav = "dashboard" | "exams" | "questions" | "papers" | "audit";
 
 export function App() {
   const { session, loading, logout, can } = useSession();
@@ -24,6 +25,7 @@ export function App() {
     { key: "dashboard", label: "Dashboard", show: can(P.MonitoringView) },
     { key: "exams", label: "Examinations", show: can(P.ReportsView) },
     { key: "questions", label: "Question bank", show: can(P.QuestionsView) },
+    { key: "papers", label: "Papers", show: can(P.PapersCreate) || can(P.PapersReview) || can(P.PapersSubmit) },
     { key: "audit", label: "Audit", show: can(P.AuditView) },
   ];
   const visible = tabs.filter((t) => t.show);
@@ -50,6 +52,7 @@ export function App() {
         {active === "dashboard" && <DashboardScreen />}
         {active === "exams" && <ExamsScreen />}
         {active === "questions" && <QuestionBankScreen />}
+        {active === "papers" && <PapersScreen />}
         {active === "audit" && <AuditScreen />}
         {visible.length === 0 && <div className="card">You do not have access to any console sections.</div>}
       </main>

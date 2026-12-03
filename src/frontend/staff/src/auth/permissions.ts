@@ -12,4 +12,7 @@ export const P = {
   QuestionsCreate: "questions.create",
   QuestionsApprove: "questions.approve",
   SubjectsManage: "subjects.manage",
+  PapersCreate: "papers.create",
+  PapersSubmit: "papers.submit",
+  PapersReview: "papers.review",
 } as const;

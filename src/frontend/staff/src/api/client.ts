@@ -5,8 +5,11 @@ import type {
   CreateQuestionInput,
   ExamLiveRow,
   ExaminationRow,
+  PaperRow,
+  PaperValidation,
   QuestionRow,
   ResultsSummary,
+  ReviewAction,
   Session,
   SubjectRow,
   SystemHealth,
@@ -102,6 +105,13 @@ export const api = {
   submitQuestion: (publicId: string) => request<void>(`/questions/${publicId}/submit`, { method: "POST" }),
   reviewQuestion: (publicId: string, approve: boolean, comments?: string) =>
     request<void>(`/questions/${publicId}/review`, { method: "POST", body: JSON.stringify({ approve, comments }) }),
+
+  // --- Papers ---
+  papers: () => request<PaperRow[]>("/papers"),
+  validatePaper: (versionPublicId: string) => request<PaperValidation>(`/paper-versions/${versionPublicId}/validate`),
+  submitPaper: (versionPublicId: string) => request<void>(`/paper-versions/${versionPublicId}/submit`, { method: "POST" }),
+  reviewPaper: (versionPublicId: string, action: ReviewAction, comments?: string) =>
+    request<void>(`/paper-versions/${versionPublicId}/review`, { method: "POST", body: JSON.stringify({ action, comments }) }),
 
   // --- Audit ---
   audit: (q: AuditQuery) =>

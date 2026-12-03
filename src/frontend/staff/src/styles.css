@@ -115,6 +115,14 @@ label.block { margin-top: 12px; }
 .opt-correct input { width: 16px; height: 16px; accent-color: var(--primary); }
 @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
 
+/* ---- Paper validation ---- */
+.validation { margin-top: 18px; border: 1px solid var(--border); border-radius: 11px; padding: 14px; }
+.validation.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+.validation.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.validation h3 { color: var(--text); text-transform: none; letter-spacing: 0; font-size: 14px; }
+.problems { margin: 8px 0 12px; padding-left: 20px; color: var(--bad); font-weight: 600; }
+.problems li { margin-bottom: 4px; }
+
 /* ---- Screen ---- */
 .screen { display: flex; flex-direction: column; gap: 18px; }
 .screen-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
