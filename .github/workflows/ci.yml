@@ -112,3 +112,23 @@ jobs:
       - name: Type-check + production build
         working-directory: src/frontend/candidate
         run: npm run build
+
+  staff-frontend:
+    name: Board console build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (plain git, no external action)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git config advice.detachedHead false
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch --depth 1 origin "$GITHUB_SHA" || git fetch --depth 1 origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - name: Install dependencies
+        working-directory: src/frontend/staff
+        run: npm ci
+      - name: Type-check + production build
+        working-directory: src/frontend/staff
+        run: npm run build

@@ -1,0 +1,108 @@
+import type {
+  AuditDetail,
+  AuditQuery,
+  AuditRow,
+  ExamLiveRow,
+  ExaminationRow,
+  ResultsSummary,
+  Session,
+  SystemHealth,
+} from "./types";
+
+const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
+
+export class ApiException extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiException";
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  if (init.body !== undefined) headers.set("Content-Type", "application/json");
+
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, { ...init, headers, credentials: "include" });
+  } catch {
+    throw new ApiException("network", "Could not reach the server. Check your connection.", 0);
+  }
+
+  if (res.status === 401) throw new ApiException("unauthorized", "Your session has expired. Please sign in again.", 401);
+  if (res.status === 403) throw new ApiException("forbidden", "You do not have permission to do that.", 403);
+  if (res.status === 429) throw new ApiException("rate_limited", "Too many attempts. Please wait and try again.", 429);
+
+  if (!res.ok) {
+    let code = "error";
+    let message = res.statusText || "Request failed.";
+    try {
+      const b = (await res.json()) as { title?: string; detail?: string; code?: string; message?: string };
+      message = b.detail ?? b.message ?? b.title ?? message;
+      code = b.code ?? code;
+    } catch {
+      /* non-JSON */
+    }
+    throw new ApiException(code, message, res.status);
+  }
+
+  if (res.status === 204) return undefined as T;
+  const ct = res.headers.get("content-type") ?? "";
+  if (!ct.includes("application/json")) return (await res.blob()) as unknown as T;
+  return (await res.json()) as T;
+}
+
+function qs(params: Record<string, string | number | undefined>): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== "") sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
+
+export const api = {
+  // --- Auth / session ---
+  login: (userName: string, password: string) =>
+    request<void>("/auth/login", { method: "POST", body: JSON.stringify({ userName, password }) }),
+  me: () => request<Session>("/auth/me"),
+  logout: () => request<void>("/auth/logout", { method: "POST" }),
+
+  // --- Examinations ---
+  examinations: (status?: number) => request<ExaminationRow[]>(`/examinations${qs({ status })}`),
+
+  // --- Monitoring ---
+  live: () => request<ExamLiveRow[]>("/monitoring/live"),
+  health: () => request<SystemHealth>("/monitoring/health"),
+  resultsSummary: (examPublicId: string) =>
+    request<ResultsSummary>(`/monitoring/examinations/${examPublicId}/results-summary`),
+
+  // --- Results management ---
+  releaseExamResults: (examPublicId: string) =>
+    request<void>(`/examinations/${examPublicId}/results/release`, { method: "POST" }),
+  withholdResult: (resultPublicId: string, reason: string) =>
+    request<void>(`/results/${resultPublicId}/withhold`, { method: "POST", body: JSON.stringify({ reason }) }),
+  releaseResult: (resultPublicId: string) =>
+    request<void>(`/results/${resultPublicId}/release`, { method: "POST" }),
+  exportResultsUrl: (examPublicId: string) => `${BASE}/examinations/${examPublicId}/results/export`,
+
+  // --- Audit ---
+  audit: (q: AuditQuery) =>
+    request<AuditRow[]>(
+      `/audit${qs({
+        entityType: q.entityType,
+        action: q.action,
+        institutionId: q.institutionId,
+        fromUtc: q.fromUtc,
+        toUtc: q.toUtc,
+        skip: q.skip,
+        take: q.take,
+      })}`,
+    ),
+  auditDetail: (id: number) => request<AuditDetail>(`/audit/${id}`),
+};

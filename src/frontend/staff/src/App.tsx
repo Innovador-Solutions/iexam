@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { useSession } from "./auth/SessionContext";
+import { P } from "./auth/permissions";
+import { LoginScreen } from "./screens/LoginScreen";
+import { DashboardScreen } from "./screens/DashboardScreen";
+import { ExamsScreen } from "./screens/ExamsScreen";
+import { AuditScreen } from "./screens/AuditScreen";
+
+type Nav = "dashboard" | "exams" | "audit";
+
+export function App() {
+  const { session, loading, logout, can } = useSession();
+  const [nav, setNav] = useState<Nav>("dashboard");
+
+  if (loading) {
+    return <div className="splash">Loading…</div>;
+  }
+  if (!session) {
+    return <LoginScreen />;
+  }
+
+  const tabs: { key: Nav; label: string; show: boolean }[] = [
+    { key: "dashboard", label: "Dashboard", show: can(P.MonitoringView) },
+    { key: "exams", label: "Examinations", show: can(P.ReportsView) },
+    { key: "audit", label: "Audit", show: can(P.AuditView) },
+  ];
+  const visible = tabs.filter((t) => t.show);
+  const active = visible.some((t) => t.key === nav) ? nav : (visible[0]?.key ?? "dashboard");
+
+  return (
+    <div className="console">
+      <aside className="sidebar">
+        <div className="logo">iExam <span>Board Console</span></div>
+        <nav className="nav">
+          {visible.map((t) => (
+            <button key={t.key} className={`nav-item ${active === t.key ? "active" : ""}`} onClick={() => setNav(t.key)}>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+        <div className="session-box">
+          <div className="session-name">{session.name}</div>
+          <div className="session-scope">{session.boardScope ? "Board scope" : `${session.institutions.length} institution(s)`}</div>
+          <button className="link" onClick={() => void logout()}>Sign out</button>
+        </div>
+      </aside>
+      <main className="content">
+        {active === "dashboard" && <DashboardScreen />}
+        {active === "exams" && <ExamsScreen />}
+        {active === "audit" && <AuditScreen />}
+        {visible.length === 0 && <div className="card">You do not have access to any console sections.</div>}
+      </main>
+    </div>
+  );
+}
