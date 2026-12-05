@@ -22,4 +22,7 @@ export const P = {
   RegistrationsApprove: "registrations.approve",
   RegistrationsReject: "registrations.reject",
   StudentsCreate: "students.create",
+  InstitutionsManage: "institutions.manage",
+  CampusesManage: "campuses.manage",
+  VenuesManage: "venues.manage",
 } as const;

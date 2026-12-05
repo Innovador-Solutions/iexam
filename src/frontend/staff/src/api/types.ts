@@ -183,7 +183,7 @@ export interface VenueRow {
   publicId: string;
   code: string;
   name: string;
-  capacity: number;
+  capacity: number | null;
   status: string;
 }
 
@@ -218,4 +218,49 @@ export interface RegistrationRow {
   status: string;
   attemptNo: number;
   rejectionReason: string | null;
+}
+
+// ---- Organization ----
+export interface Paged<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface InstitutionDto {
+  publicId: string;
+  code: string;
+  name: string;
+  status: string;
+}
+
+export interface CampusDto {
+  publicId: string;
+  code: string;
+  name: string;
+  status: string;
+}
+
+export interface CreateInstitutionInput {
+  code: string;
+  name: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  address?: string;
+}
+
+export interface CreateCampusInput {
+  institutionPublicId: string;
+  code: string;
+  name: string;
+  address?: string;
+}
+
+export interface CreateVenueInput {
+  code: string;
+  name: string;
+  campusPublicId?: string;
+  capacity?: number;
+  address?: string;
 }

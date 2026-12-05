@@ -2,10 +2,16 @@ import type {
   AuditDetail,
   AuditQuery,
   AuditRow,
+  CampusDto,
+  CreateCampusInput,
+  CreateInstitutionInput,
   CreateQuestionInput,
+  CreateVenueInput,
   AddSittingInput,
   ExamLiveRow,
   ExaminationRow,
+  InstitutionDto,
+  Paged,
   PaperRow,
   PaperValidation,
   QuestionRow,
@@ -138,6 +144,17 @@ export const api = {
   approveRegistration: (publicId: string) => request<void>(`/exam-registrations/${publicId}/approve`, { method: "POST" }),
   rejectRegistration: (publicId: string, reason: string) =>
     request<void>(`/exam-registrations/${publicId}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
+
+  // --- Organization ---
+  institutions: (page = 1, pageSize = 50) =>
+    request<Paged<InstitutionDto>>(`/institutions${qs({ page, pageSize })}`),
+  createInstitution: (body: CreateInstitutionInput) =>
+    request<InstitutionDto>("/institutions", { method: "POST", body: JSON.stringify(body) }),
+  campuses: () => request<CampusDto[]>("/campuses"),
+  createCampus: (body: CreateCampusInput) =>
+    request<CampusDto>("/campuses", { method: "POST", body: JSON.stringify(body) }),
+  createVenue: (body: CreateVenueInput) =>
+    request<VenueRow>("/venues", { method: "POST", body: JSON.stringify(body) }),
 
   // --- Audit ---
   audit: (q: AuditQuery) =>
