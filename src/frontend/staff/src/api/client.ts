@@ -3,8 +3,11 @@ import type {
   AuditQuery,
   AuditRow,
   CampusDto,
+  ConfigurePaperInput,
+  CourseVersionRow,
   CreateCampusInput,
   CreateInstitutionInput,
+  CreatePaperInput,
   CreateQuestionInput,
   CreateVenueInput,
   AddSittingInput,
@@ -18,6 +21,8 @@ import type {
   RegistrationRow,
   ResultsSummary,
   ReviewAction,
+  SemesterRow,
+  SemesterSubjectRow,
   Session,
   SittingRow,
   StudentRow,
@@ -119,6 +124,13 @@ export const api = {
   addSitting: (examPublicId: string, body: AddSittingInput) =>
     request<{ publicId: string }>(`/examinations/${examPublicId}/sittings`, { method: "POST", body: JSON.stringify(body) }),
 
+  // --- Academic read models (for paper authoring) ---
+  courseVersions: () => request<CourseVersionRow[]>("/course-versions"),
+  courseVersionSemesters: (courseVersionPublicId: string) =>
+    request<SemesterRow[]>(`/course-versions/${courseVersionPublicId}/semesters`),
+  semesterSubjects: (semesterPublicId: string) =>
+    request<SemesterSubjectRow[]>(`/semesters/${semesterPublicId}/subjects`),
+
   // --- Question bank ---
   subjects: () => request<SubjectRow[]>("/subjects"),
   questions: (subjectPublicId?: string) => request<QuestionRow[]>(`/questions${qs({ subjectPublicId })}`),
@@ -130,6 +142,10 @@ export const api = {
 
   // --- Papers ---
   papers: () => request<PaperRow[]>("/papers"),
+  createPaper: (body: CreatePaperInput) =>
+    request<{ publicId: string }>("/papers", { method: "POST", body: JSON.stringify(body) }),
+  configurePaper: (versionPublicId: string, body: ConfigurePaperInput) =>
+    request<void>(`/paper-versions/${versionPublicId}/configure`, { method: "PUT", body: JSON.stringify(body) }),
   validatePaper: (versionPublicId: string) => request<PaperValidation>(`/paper-versions/${versionPublicId}/validate`),
   submitPaper: (versionPublicId: string) => request<void>(`/paper-versions/${versionPublicId}/submit`, { method: "POST" }),
   reviewPaper: (versionPublicId: string, action: ReviewAction, comments?: string) =>

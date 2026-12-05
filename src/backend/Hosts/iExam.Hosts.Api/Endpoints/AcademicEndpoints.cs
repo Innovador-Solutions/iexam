@@ -89,6 +89,57 @@ public static class AcademicEndpoints
             return Results.Created($"/api/v1/subjects/{s.PublicId}", new { s.PublicId, s.Code, s.Title });
         }).RequireAuthorization(Policy.Permission(Permissions.SubjectsManage));
 
+        // --- Read models for paper authoring (gated to paper setters so they can populate the
+        // authoring form without the master-data management permissions). ---
+        app.MapGet("/api/v1/course-versions", async (AppDbContext db) =>
+        {
+            var rows = await (from v in db.Set<CourseVersion>().AsNoTracking()
+                              join c in db.Set<Course>().AsNoTracking() on v.CourseId equals c.Id
+                              orderby c.Code, v.VersionNo
+                              select new
+                              {
+                                  v.PublicId,
+                                  CourseCode = c.Code,
+                                  CourseTitle = c.Title,
+                                  v.VersionNo,
+                                  Status = v.Status.ToString(),
+                                  v.SemesterCount
+                              }).ToListAsync();
+            return Results.Ok(rows);
+        }).RequireAuthorization(Policy.Permission(Permissions.PapersCreate));
+
+        app.MapGet("/api/v1/course-versions/{versionPublicId:guid}/semesters", async (Guid versionPublicId, AppDbContext db) =>
+        {
+            var version = await db.Set<CourseVersion>().AsNoTracking().FirstOrDefaultAsync(v => v.PublicId == versionPublicId);
+            if (version is null)
+            {
+                return Results.NotFound(new { errorCode = "course_version.not_found" });
+            }
+
+            var rows = await db.Set<Semester>().AsNoTracking().Where(s => s.CourseVersionId == version.Id)
+                .OrderBy(s => s.Number)
+                .Select(s => new { s.PublicId, s.Number, s.Title, s.PassingPercent })
+                .ToListAsync();
+            return Results.Ok(rows);
+        }).RequireAuthorization(Policy.Permission(Permissions.PapersCreate));
+
+        app.MapGet("/api/v1/semesters/{semesterPublicId:guid}/subjects", async (Guid semesterPublicId, AppDbContext db) =>
+        {
+            var semester = await db.Set<Semester>().AsNoTracking().FirstOrDefaultAsync(s => s.PublicId == semesterPublicId);
+            if (semester is null)
+            {
+                return Results.NotFound(new { errorCode = "semester.not_found" });
+            }
+
+            var rows = await (from ss in db.Set<SemesterSubject>().AsNoTracking()
+                              join subj in db.Set<Subject>().AsNoTracking() on ss.SubjectId equals subj.Id
+                              where ss.SemesterId == semester.Id && ss.IsExamEligible
+                              orderby ss.DisplayOrder
+                              select new { subj.PublicId, subj.Code, subj.Title, subj.MaxMarks, subj.PassingMarks, ss.Weightage, ss.DisplayOrder })
+                .ToListAsync();
+            return Results.Ok(rows);
+        }).RequireAuthorization(Policy.Permission(Permissions.PapersCreate));
+
         // Map a subject into a semester (the semester's 4–7 subjects).
         app.MapPost("/api/v1/semesters/{semesterPublicId:guid}/subjects", async (
             Guid semesterPublicId, MapSubjectRequest r, AppDbContext db, IAuditWriter audit) =>

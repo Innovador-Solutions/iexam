@@ -3,11 +3,14 @@ import { ApiException, api } from "../api/client";
 import type { PaperRow, PaperValidation, ReviewAction } from "../api/types";
 import { useSession } from "../auth/SessionContext";
 import { P } from "../auth/permissions";
+import { ConfigurePaperModal, CreatePaperModal } from "./PaperAuthoring";
 
 export function PapersScreen() {
+  const { can } = useSession();
   const [papers, setPapers] = useState<PaperRow[] | null>(null);
   const [selected, setSelected] = useState<PaperRow | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -15,8 +18,10 @@ export function PapersScreen() {
       const rows = await api.papers();
       setPapers(rows);
       setSelected((cur) => (cur ? rows.find((p) => p.publicId === cur.publicId) ?? null : null));
+      return rows;
     } catch (e) {
       setError(e instanceof ApiException ? e.message : "Could not load papers.");
+      return [];
     }
   }, []);
 
@@ -26,8 +31,21 @@ export function PapersScreen() {
 
   return (
     <div className="screen">
-      <header className="screen-head"><h1>Papers</h1></header>
+      <header className="screen-head">
+        <h1>Papers</h1>
+        {can(P.PapersCreate) && <button className="primary" onClick={() => setShowCreate(true)}>New paper</button>}
+      </header>
       {error && <p className="error">{error}</p>}
+      {showCreate && (
+        <CreatePaperModal
+          onClose={() => setShowCreate(false)}
+          onDone={async (code) => {
+            setShowCreate(false);
+            const rows = await load();
+            setSelected(rows.find((p) => p.code === code) ?? null);
+          }}
+        />
+      )}
       <div className="split">
         <section className="panel list-panel">
           {papers === null ? (
@@ -55,12 +73,13 @@ export function PapersScreen() {
   );
 }
 
-function PaperDetail({ paper, onChanged }: { paper: PaperRow; onChanged: () => Promise<void> }) {
+function PaperDetail({ paper, onChanged }: { paper: PaperRow; onChanged: () => Promise<unknown> }) {
   const { can } = useSession();
   const [validation, setValidation] = useState<PaperValidation | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [showConfigure, setShowConfigure] = useState(false);
   const v = paper.version;
 
   useEffect(() => {
@@ -108,7 +127,9 @@ function PaperDetail({ paper, onChanged }: { paper: PaperRow; onChanged: () => P
     return <p className="muted">This paper has no version yet.</p>;
   }
 
-  const canSubmit = (v.status === "Draft" || v.status === "Returned") && can(P.PapersSubmit);
+  const editable = v.status === "Draft" || v.status === "Returned";
+  const canConfigure = editable && can(P.PapersCreate);
+  const canSubmit = editable && can(P.PapersSubmit);
   const canReview = (v.status === "Submitted" || v.status === "InReview") && can(P.PapersReview);
 
   return (
@@ -129,6 +150,7 @@ function PaperDetail({ paper, onChanged }: { paper: PaperRow; onChanged: () => P
       </div>
 
       <div className="actions">
+        {canConfigure && <button disabled={busy} onClick={() => setShowConfigure(true)}>Configure</button>}
         <button disabled={busy} onClick={() => void validate()}>Validate</button>
         {canSubmit && <button className="primary" disabled={busy} onClick={() => void submit()}>Submit for review</button>}
         {canReview && (
@@ -160,6 +182,14 @@ function PaperDetail({ paper, onChanged }: { paper: PaperRow; onChanged: () => P
             </table>
           )}
         </div>
+      )}
+
+      {showConfigure && (
+        <ConfigurePaperModal
+          paper={paper}
+          onClose={() => setShowConfigure(false)}
+          onSaved={onChanged}
+        />
       )}
     </div>
   );

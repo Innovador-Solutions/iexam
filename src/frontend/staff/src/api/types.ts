@@ -160,7 +160,81 @@ export interface PaperRow {
   code: string;
   title: string;
   examType: string;
+  courseVersionPublicId: string | null;
+  courseLabel: string | null;
   version: PaperVersionSummary | null;
+}
+
+// ---- Paper authoring ----
+export type ExamType = 0 | 1 | 2; // Modular, SemesterEnd, Comprehensive
+export type PaperMode = 0 | 1; // Fixed, Pool
+export type OrderingMode = 0 | 1 | 2; // FullShuffle, SectionedShuffle, Fixed
+export type MultiAnswerPolicy = 0 | 1 | 2; // AllOrNothing, PartialNoWrong, PartialWithPenalty
+
+export interface CourseVersionRow {
+  publicId: string;
+  courseCode: string;
+  courseTitle: string;
+  versionNo: number;
+  status: string;
+  semesterCount: number;
+}
+
+export interface SemesterRow {
+  publicId: string;
+  number: number;
+  title: string;
+  passingPercent: number;
+}
+
+export interface SemesterSubjectRow {
+  publicId: string;
+  code: string;
+  title: string;
+  maxMarks: number;
+  passingMarks: number;
+  weightage: number;
+  displayOrder: number;
+}
+
+export interface CreatePaperInput {
+  code: string;
+  title: string;
+  examType: ExamType;
+  courseVersionPublicId: string;
+}
+
+export interface PaperSubjectInput {
+  subjectPublicId: string;
+  questionPercent: number;
+  marksPercent: number;
+  minPassPercent?: number;
+  displayOrder: number;
+}
+
+export interface PaperRuleInput {
+  subjectPublicId: string;
+  difficulty: Difficulty;
+  questionCount: number;
+  marksPerQuestion: number;
+  negativeMarksPerQuestion: number;
+}
+
+export interface ConfigurePaperInput {
+  paperMode: PaperMode;
+  totalQuestions: number;
+  totalMarks: number;
+  passingPercent: number;
+  comprehensivePassPercent?: number;
+  durationMinutes: number;
+  multiAnswerPolicy: MultiAnswerPolicy;
+  negativeMarking: boolean;
+  orderingMode: OrderingMode;
+  shuffleOptions: boolean;
+  allowBackNavigation: boolean;
+  semesterPublicIds: string[];
+  subjects: PaperSubjectInput[];
+  rules: PaperRuleInput[];
 }
 
 export interface SubjectDistribution {
