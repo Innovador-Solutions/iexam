@@ -7,6 +7,7 @@ using iExam.Modules.Examinations.Domain;
 using iExam.Modules.Identity.Authorization;
 using iExam.Modules.Organization.Domain;
 using iExam.Modules.Registration.Application;
+using iExam.Modules.Registration.Domain;
 using iExam.Web;
 using Microsoft.EntityFrameworkCore;
 
@@ -199,5 +200,40 @@ public static class ExaminationEndpoints
             Guid publicId, RejectRegistrationApi r, ExamRegistrationService svc) =>
             (await svc.RejectAsync(publicId, r.Reason)).ToHttpResult(Results.NoContent()))
             .RequireAuthorization(Policy.Permission(Permissions.RegistrationsReject));
+
+        // --- List an examination's registrations (console approval queue). ExamRegistration is tenant-owned,
+        // so the EF query filter + RLS scope this to the caller's institution(s); Board sees all. ---
+        app.MapGet("/api/v1/examinations/{publicId:guid}/registrations", async (
+            Guid publicId, string? status, AppDbContext db, CancellationToken ct) =>
+        {
+            var examId = await db.Set<Examination>().AsNoTracking()
+                .Where(e => e.PublicId == publicId).Select(e => (long?)e.Id).FirstOrDefaultAsync(ct);
+            if (examId is null)
+            {
+                return Results.NotFound();
+            }
+
+            var query = db.Set<ExamRegistration>().AsNoTracking().Where(r => r.ExaminationId == examId);
+            if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<ExamRegistrationStatus>(status, true, out var st))
+            {
+                query = query.Where(r => r.Status == st);
+            }
+
+            var rows = await (
+                from r in query
+                join s in db.Set<Student>().AsNoTracking() on r.StudentId equals s.Id
+                orderby s.StudentNo
+                select new
+                {
+                    r.PublicId,
+                    s.StudentNo,
+                    s.FullName,
+                    Status = r.Status.ToString(),
+                    r.AttemptNo,
+                    r.RejectionReason
+                }).Take(2000).ToListAsync(ct);
+
+            return Results.Ok(rows);
+        }).RequireAuthorization(Policy.Permission(Permissions.ReportsView));
     }
 }

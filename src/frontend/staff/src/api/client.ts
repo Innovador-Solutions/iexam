@@ -9,10 +9,12 @@ import type {
   PaperRow,
   PaperValidation,
   QuestionRow,
+  RegistrationRow,
   ResultsSummary,
   ReviewAction,
   Session,
   SittingRow,
+  StudentRow,
   SubjectRow,
   SystemHealth,
   VenueRow,
@@ -126,6 +128,16 @@ export const api = {
   submitPaper: (versionPublicId: string) => request<void>(`/paper-versions/${versionPublicId}/submit`, { method: "POST" }),
   reviewPaper: (versionPublicId: string, action: ReviewAction, comments?: string) =>
     request<void>(`/paper-versions/${versionPublicId}/review`, { method: "POST", body: JSON.stringify({ action, comments }) }),
+
+  // --- Registrations ---
+  students: () => request<StudentRow[]>("/students"),
+  registrations: (examPublicId: string, status?: string) =>
+    request<RegistrationRow[]>(`/examinations/${examPublicId}/registrations${qs({ status })}`),
+  registerCandidate: (examPublicId: string, studentPublicId: string) =>
+    request<{ publicId: string }>(`/examinations/${examPublicId}/register`, { method: "POST", body: JSON.stringify({ studentPublicId }) }),
+  approveRegistration: (publicId: string) => request<void>(`/exam-registrations/${publicId}/approve`, { method: "POST" }),
+  rejectRegistration: (publicId: string, reason: string) =>
+    request<void>(`/exam-registrations/${publicId}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
 
   // --- Audit ---
   audit: (q: AuditQuery) =>

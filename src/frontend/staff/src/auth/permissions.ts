@@ -18,4 +18,8 @@ export const P = {
   ExaminationsSchedule: "examinations.schedule",
   ExaminationsPublish: "examinations.publish",
   SittingsSetTime: "sittings.set-time",
+  RegistrationsSubmit: "registrations.submit",
+  RegistrationsApprove: "registrations.approve",
+  RegistrationsReject: "registrations.reject",
+  StudentsCreate: "students.create",
 } as const;

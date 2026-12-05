@@ -202,3 +202,20 @@ export interface AddSittingInput {
   lastStartUtc: string;
   capacity?: number;
 }
+
+// ---- Registrations ----
+export interface StudentRow {
+  publicId: string;
+  studentNo: string;
+  fullName: string;
+  status: string;
+}
+
+export interface RegistrationRow {
+  publicId: string;
+  studentNo: string;
+  fullName: string;
+  status: string;
+  attemptNo: number;
+  rejectionReason: string | null;
+}
