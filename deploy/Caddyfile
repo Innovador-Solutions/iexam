@@ -1,0 +1,36 @@
+# iExam edge: automatic HTTPS (Let's Encrypt) + static SPAs + API reverse proxy.
+# Requires DNS A/AAAA for the domain to point at this host, and ports 80 + 443 open.
+
+iexam.osquare.solutions {
+	encode zstd gzip
+
+	# Staff / Board console API (cookie session).
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Candidate exam API.
+	handle /exam-api/* {
+		reverse_proxy examapi:8080
+	}
+
+	# Staff / Board console SPA at /console/ (built with base=/console/).
+	handle_path /console/* {
+		root * /srv/console
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Candidate exam client SPA at the root.
+	handle {
+		root * /srv/candidate
+		try_files {path} /index.html
+		file_server
+	}
+
+	header -Server
+	log {
+		output stdout
+		format console
+	}
+}

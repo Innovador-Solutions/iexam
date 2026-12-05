@@ -22,6 +22,36 @@ public static class PaperEndpoints
 {
     public static void MapPaperEndpoints(this IEndpointRouteBuilder app)
     {
+        // --- List papers with their latest version's summary, for the console (read-only metadata; no
+        // question content). Workflow actions below stay permission-gated. ---
+        app.MapGet("/api/v1/papers", async (AppDbContext db, CancellationToken ct) =>
+        {
+            var rows = await db.Set<ExamPaper>().AsNoTracking().Where(p => !p.IsDeleted)
+                .OrderBy(p => p.Code)
+                .Select(p => new
+                {
+                    p.PublicId,
+                    p.Code,
+                    p.Title,
+                    ExamType = p.ExamType.ToString(),
+                    Version = p.Versions.OrderByDescending(v => v.VersionNo).Select(v => new
+                    {
+                        v.PublicId,
+                        v.VersionNo,
+                        Status = v.Status.ToString(),
+                        Mode = v.PaperMode.ToString(),
+                        v.TotalQuestions,
+                        v.TotalMarks,
+                        v.DurationMinutes,
+                        v.PassingPercent
+                    }).FirstOrDefault()
+                })
+                .Take(500)
+                .ToListAsync(ct);
+
+            return Results.Ok(rows);
+        }).RequireAuthorization();
+
         app.MapPost("/api/v1/papers", async (CreatePaperApi r, AppDbContext db, PaperService svc) =>
         {
             var cv = await db.Set<CourseVersion>().FirstOrDefaultAsync(c => c.PublicId == r.CourseVersionPublicId);

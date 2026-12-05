@@ -9,7 +9,19 @@ public sealed record StartResponse(
     long Id, Guid PublicId, DateTimeOffset StartedAtUtc, DateTimeOffset DeadlineUtc,
     DateTimeOffset ServerNowUtc, bool Resumed);
 
-public sealed record PaperItem(short SlotNo, QuestionType Type, byte OptionCount, string OptionOrder, long SubjectId);
+/// <summary>One answer option as shown to the candidate. Carries the canonical index (so the client can build
+/// the canonical selection mask the server scores against) and the text — never whether it is correct.</summary>
+public sealed record PaperOption(byte CanonicalIndex, string Text);
+
+/// <summary>
+/// One question as delivered to the candidate: the stem text, its options and the per-candidate display order
+/// (<see cref="OptionOrder"/> is a comma-separated list of canonical indices giving the shuffled presentation
+/// sequence). No correctness data is ever included.
+/// </summary>
+public sealed record PaperItem(
+    short SlotNo, QuestionType Type, byte OptionCount, string OptionOrder, long SubjectId,
+    string Stem, IReadOnlyList<PaperOption> Options);
+
 public sealed record SavedAnswer(short SlotNo, int SelectedMask, bool MarkedForReview, int ClientSeq);
 public sealed record PaperResponse(
     long AttemptId, DateTimeOffset DeadlineUtc, DateTimeOffset ServerNowUtc,

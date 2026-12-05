@@ -1,0 +1,173 @@
+import type {
+  AuditDetail,
+  AuditQuery,
+  AuditRow,
+  CampusDto,
+  CreateCampusInput,
+  CreateInstitutionInput,
+  CreateQuestionInput,
+  CreateVenueInput,
+  AddSittingInput,
+  ExamLiveRow,
+  ExaminationRow,
+  InstitutionDto,
+  Paged,
+  PaperRow,
+  PaperValidation,
+  QuestionRow,
+  RegistrationRow,
+  ResultsSummary,
+  ReviewAction,
+  Session,
+  SittingRow,
+  StudentRow,
+  SubjectRow,
+  SystemHealth,
+  VenueRow,
+} from "./types";
+
+const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
+
+export class ApiException extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiException";
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  if (init.body !== undefined) headers.set("Content-Type", "application/json");
+
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, { ...init, headers, credentials: "include" });
+  } catch {
+    throw new ApiException("network", "Could not reach the server. Check your connection.", 0);
+  }
+
+  if (res.status === 401) throw new ApiException("unauthorized", "Your session has expired. Please sign in again.", 401);
+  if (res.status === 403) throw new ApiException("forbidden", "You do not have permission to do that.", 403);
+  if (res.status === 429) throw new ApiException("rate_limited", "Too many attempts. Please wait and try again.", 429);
+
+  if (!res.ok) {
+    let code = "error";
+    let message = res.statusText || "Request failed.";
+    try {
+      const b = (await res.json()) as { title?: string; detail?: string; code?: string; message?: string };
+      message = b.detail ?? b.message ?? b.title ?? message;
+      code = b.code ?? code;
+    } catch {
+      /* non-JSON */
+    }
+    throw new ApiException(code, message, res.status);
+  }
+
+  if (res.status === 204) return undefined as T;
+  const ct = res.headers.get("content-type") ?? "";
+  if (!ct.includes("application/json")) return (await res.blob()) as unknown as T;
+  return (await res.json()) as T;
+}
+
+function qs(params: Record<string, string | number | undefined>): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== "") sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
+
+export const api = {
+  // --- Auth / session ---
+  login: (userName: string, password: string) =>
+    request<void>("/auth/login", { method: "POST", body: JSON.stringify({ userName, password }) }),
+  me: () => request<Session>("/auth/me"),
+  logout: () => request<void>("/auth/logout", { method: "POST" }),
+
+  // --- Examinations ---
+  examinations: (status?: number) => request<ExaminationRow[]>(`/examinations${qs({ status })}`),
+
+  // --- Monitoring ---
+  live: () => request<ExamLiveRow[]>("/monitoring/live"),
+  health: () => request<SystemHealth>("/monitoring/health"),
+  resultsSummary: (examPublicId: string) =>
+    request<ResultsSummary>(`/monitoring/examinations/${examPublicId}/results-summary`),
+
+  // --- Results management ---
+  releaseExamResults: (examPublicId: string) =>
+    request<void>(`/examinations/${examPublicId}/results/release`, { method: "POST" }),
+  withholdResult: (resultPublicId: string, reason: string) =>
+    request<void>(`/results/${resultPublicId}/withhold`, { method: "POST", body: JSON.stringify({ reason }) }),
+  releaseResult: (resultPublicId: string) =>
+    request<void>(`/results/${resultPublicId}/release`, { method: "POST" }),
+  exportResultsUrl: (examPublicId: string) => `${BASE}/examinations/${examPublicId}/results/export`,
+
+  // --- Examination lifecycle + sittings ---
+  scheduleExam: (publicId: string) => request<void>(`/examinations/${publicId}/schedule`, { method: "POST" }),
+  publishExam: (publicId: string) => request<void>(`/examinations/${publicId}/publish`, { method: "POST" }),
+  closeRegistration: (publicId: string) => request<void>(`/examinations/${publicId}/close-registration`, { method: "POST" }),
+  lockExam: (publicId: string) => request<{ locked: boolean; papersGenerated: number }>(`/examinations/${publicId}/lock`, { method: "POST" }),
+  goLiveExam: (publicId: string) => request<void>(`/examinations/${publicId}/go-live`, { method: "POST" }),
+  venues: () => request<VenueRow[]>("/venues"),
+  sittings: (examPublicId: string) => request<SittingRow[]>(`/examinations/${examPublicId}/sittings`),
+  addSitting: (examPublicId: string, body: AddSittingInput) =>
+    request<{ publicId: string }>(`/examinations/${examPublicId}/sittings`, { method: "POST", body: JSON.stringify(body) }),
+
+  // --- Question bank ---
+  subjects: () => request<SubjectRow[]>("/subjects"),
+  questions: (subjectPublicId?: string) => request<QuestionRow[]>(`/questions${qs({ subjectPublicId })}`),
+  createQuestion: (subjectPublicId: string, body: CreateQuestionInput) =>
+    request<{ publicId: string }>(`/subjects/${subjectPublicId}/questions`, { method: "POST", body: JSON.stringify(body) }),
+  submitQuestion: (publicId: string) => request<void>(`/questions/${publicId}/submit`, { method: "POST" }),
+  reviewQuestion: (publicId: string, approve: boolean, comments?: string) =>
+    request<void>(`/questions/${publicId}/review`, { method: "POST", body: JSON.stringify({ approve, comments }) }),
+
+  // --- Papers ---
+  papers: () => request<PaperRow[]>("/papers"),
+  validatePaper: (versionPublicId: string) => request<PaperValidation>(`/paper-versions/${versionPublicId}/validate`),
+  submitPaper: (versionPublicId: string) => request<void>(`/paper-versions/${versionPublicId}/submit`, { method: "POST" }),
+  reviewPaper: (versionPublicId: string, action: ReviewAction, comments?: string) =>
+    request<void>(`/paper-versions/${versionPublicId}/review`, { method: "POST", body: JSON.stringify({ action, comments }) }),
+
+  // --- Registrations ---
+  students: () => request<StudentRow[]>("/students"),
+  registrations: (examPublicId: string, status?: string) =>
+    request<RegistrationRow[]>(`/examinations/${examPublicId}/registrations${qs({ status })}`),
+  registerCandidate: (examPublicId: string, studentPublicId: string) =>
+    request<{ publicId: string }>(`/examinations/${examPublicId}/register`, { method: "POST", body: JSON.stringify({ studentPublicId }) }),
+  approveRegistration: (publicId: string) => request<void>(`/exam-registrations/${publicId}/approve`, { method: "POST" }),
+  rejectRegistration: (publicId: string, reason: string) =>
+    request<void>(`/exam-registrations/${publicId}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
+
+  // --- Organization ---
+  institutions: (page = 1, pageSize = 50) =>
+    request<Paged<InstitutionDto>>(`/institutions${qs({ page, pageSize })}`),
+  createInstitution: (body: CreateInstitutionInput) =>
+    request<InstitutionDto>("/institutions", { method: "POST", body: JSON.stringify(body) }),
+  campuses: () => request<CampusDto[]>("/campuses"),
+  createCampus: (body: CreateCampusInput) =>
+    request<CampusDto>("/campuses", { method: "POST", body: JSON.stringify(body) }),
+  createVenue: (body: CreateVenueInput) =>
+    request<VenueRow>("/venues", { method: "POST", body: JSON.stringify(body) }),
+
+  // --- Audit ---
+  audit: (q: AuditQuery) =>
+    request<AuditRow[]>(
+      `/audit${qs({
+        entityType: q.entityType,
+        action: q.action,
+        institutionId: q.institutionId,
+        fromUtc: q.fromUtc,
+        toUtc: q.toUtc,
+        skip: q.skip,
+        take: q.take,
+      })}`,
+    ),
+  auditDetail: (id: number) => request<AuditDetail>(`/audit/${id}`),
+};

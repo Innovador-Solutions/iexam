@@ -1,0 +1,25 @@
+# Builds both SPAs and bakes them into a Caddy image that terminates TLS, serves the static apps and
+# reverse-proxies /api and /exam-api to the backend. Build context = repo root.
+#   docker build -f deploy/Dockerfile.web -t iexam-web .
+# syntax=docker/dockerfile:1
+
+FROM node:22-alpine AS candidate
+WORKDIR /app
+COPY src/frontend/candidate/package.json src/frontend/candidate/package-lock.json ./
+RUN npm ci
+COPY src/frontend/candidate/ ./
+RUN npm run build
+
+FROM node:22-alpine AS staff
+WORKDIR /app
+COPY src/frontend/staff/package.json src/frontend/staff/package-lock.json ./
+RUN npm ci
+COPY src/frontend/staff/ ./
+# Served under /console/, so the bundle's asset base must match (read by vite.config.ts).
+ENV VITE_BASE=/console/
+RUN npm run build
+
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=candidate /app/dist /srv/candidate
+COPY --from=staff /app/dist /srv/console

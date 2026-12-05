@@ -1,0 +1,106 @@
+# iExam production stack (single host). Run from the deploy/ directory:
+#   cp .env.example .env   # then fill in every secret
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# For a real deployment, prefer a MANAGED SQL Server (Azure SQL, RDS, etc.): delete the `sqlserver`
+# service below and point ConnectionStrings__Default in .env at the managed instance.
+name: iexam-prod
+
+x-dotnet-build: &dotnet-build
+  context: ..
+  dockerfile: deploy/Dockerfile
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SQL_SA_PASSWORD:?set SQL_SA_PASSWORD in .env}"
+      MSSQL_PID: Standard
+    volumes:
+      - iexam-sql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    restart: unless-stopped
+
+  # Applies EF migrations, SQL scripts (RLS, procs), and seeds roles + admin accounts. Runs once, then exits.
+  migrator:
+    build:
+      <<: *dotnet-build
+      args:
+        PROJECT: Hosts/iExam.Hosts.Migrator/iExam.Hosts.Migrator.csproj
+        ASSEMBLY: iExam.Hosts.Migrator.dll
+    env_file: [.env]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      <<: *dotnet-build
+      args:
+        PROJECT: Hosts/iExam.Hosts.Api/iExam.Hosts.Api.csproj
+        ASSEMBLY: iExam.Hosts.Api.dll
+    env_file: [.env]
+    environment:
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"   # honour X-Forwarded-Proto from Caddy
+    volumes:
+      - iexam-files:/var/iexam/files
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  examapi:
+    build:
+      <<: *dotnet-build
+      args:
+        PROJECT: Hosts/iExam.Hosts.ExamApi/iExam.Hosts.ExamApi.csproj
+        ASSEMBLY: iExam.Hosts.ExamApi.dll
+    env_file: [.env]
+    environment:
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    volumes:
+      - iexam-files:/var/iexam/files
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    build:
+      <<: *dotnet-build
+      args:
+        PROJECT: Hosts/iExam.Hosts.Worker/iExam.Hosts.Worker.csproj
+        ASSEMBLY: iExam.Hosts.Worker.dll
+    env_file: [.env]
+    volumes:
+      - iexam-files:/var/iexam/files
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [api, examapi]
+    restart: unless-stopped
+
+volumes:
+  iexam-sql:
+  iexam-files:
+  caddy-data:
+  caddy-config:
