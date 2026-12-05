@@ -23,7 +23,7 @@ export function App() {
 
   const tabs: { key: Nav; label: string; show: boolean }[] = [
     { key: "dashboard", label: "Dashboard", show: can(P.MonitoringView) },
-    { key: "exams", label: "Examinations", show: can(P.ReportsView) },
+    { key: "exams", label: "Examinations", show: can(P.ReportsView) || can(P.ExaminationsSchedule) || can(P.ExaminationsPublish) },
     { key: "questions", label: "Question bank", show: can(P.QuestionsView) },
     { key: "papers", label: "Papers", show: can(P.PapersCreate) || can(P.PapersReview) || can(P.PapersSubmit) },
     { key: "audit", label: "Audit", show: can(P.AuditView) },

@@ -177,3 +177,28 @@ export interface PaperValidation {
 }
 
 export type ReviewAction = "Approve" | "Reject" | "Return";
+
+// ---- Scheduling ----
+export interface VenueRow {
+  publicId: string;
+  code: string;
+  name: string;
+  capacity: number;
+  status: string;
+}
+
+export interface SittingRow {
+  publicId: string;
+  venueCode: string | null;
+  venueName: string | null;
+  startsUtc: string;
+  lastStartUtc: string;
+  capacity: number | null;
+}
+
+export interface AddSittingInput {
+  examVenuePublicId: string;
+  startsUtc: string;
+  lastStartUtc: string;
+  capacity?: number;
+}

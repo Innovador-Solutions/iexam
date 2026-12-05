@@ -3,6 +3,7 @@ import type {
   AuditQuery,
   AuditRow,
   CreateQuestionInput,
+  AddSittingInput,
   ExamLiveRow,
   ExaminationRow,
   PaperRow,
@@ -11,8 +12,10 @@ import type {
   ResultsSummary,
   ReviewAction,
   Session,
+  SittingRow,
   SubjectRow,
   SystemHealth,
+  VenueRow,
 } from "./types";
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
@@ -96,6 +99,17 @@ export const api = {
   releaseResult: (resultPublicId: string) =>
     request<void>(`/results/${resultPublicId}/release`, { method: "POST" }),
   exportResultsUrl: (examPublicId: string) => `${BASE}/examinations/${examPublicId}/results/export`,
+
+  // --- Examination lifecycle + sittings ---
+  scheduleExam: (publicId: string) => request<void>(`/examinations/${publicId}/schedule`, { method: "POST" }),
+  publishExam: (publicId: string) => request<void>(`/examinations/${publicId}/publish`, { method: "POST" }),
+  closeRegistration: (publicId: string) => request<void>(`/examinations/${publicId}/close-registration`, { method: "POST" }),
+  lockExam: (publicId: string) => request<{ locked: boolean; papersGenerated: number }>(`/examinations/${publicId}/lock`, { method: "POST" }),
+  goLiveExam: (publicId: string) => request<void>(`/examinations/${publicId}/go-live`, { method: "POST" }),
+  venues: () => request<VenueRow[]>("/venues"),
+  sittings: (examPublicId: string) => request<SittingRow[]>(`/examinations/${examPublicId}/sittings`),
+  addSitting: (examPublicId: string, body: AddSittingInput) =>
+    request<{ publicId: string }>(`/examinations/${examPublicId}/sittings`, { method: "POST", body: JSON.stringify(body) }),
 
   // --- Question bank ---
   subjects: () => request<SubjectRow[]>("/subjects"),

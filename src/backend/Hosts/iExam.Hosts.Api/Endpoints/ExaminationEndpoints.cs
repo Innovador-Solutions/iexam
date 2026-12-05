@@ -122,6 +122,35 @@ public static class ExaminationEndpoints
             return result.ToHttpResult(id => Results.Created($"/api/v1/sittings/{id}", new { publicId = id }));
         }).RequireAuthorization(Policy.Permission(Permissions.SittingsSetTime));
 
+        // --- List an examination's venue sittings (console scheduling view) ---
+        app.MapGet("/api/v1/examinations/{publicId:guid}/sittings", async (Guid publicId, AppDbContext db, CancellationToken ct) =>
+        {
+            var examId = await db.Set<Examination>().AsNoTracking()
+                .Where(e => e.PublicId == publicId).Select(e => (long?)e.Id).FirstOrDefaultAsync(ct);
+            if (examId is null)
+            {
+                return Results.NotFound();
+            }
+
+            var rows = await (
+                from s in db.Set<Sitting>().AsNoTracking()
+                where s.ExaminationId == examId
+                join vv in db.Set<ExamVenue>().AsNoTracking() on s.ExamVenueId equals vv.Id into vj
+                from vv in vj.DefaultIfEmpty()
+                orderby s.StartsUtc
+                select new
+                {
+                    s.PublicId,
+                    VenueCode = vv != null ? vv.Code : null,
+                    VenueName = vv != null ? vv.Name : null,
+                    s.StartsUtc,
+                    s.LastStartUtc,
+                    s.Capacity
+                }).ToListAsync(ct);
+
+            return Results.Ok(rows);
+        }).RequireAuthorization(Policy.Permission(Permissions.ReportsView));
+
         // --- Eligibility-gated candidate registration ---
         app.MapPost("/api/v1/examinations/{publicId:guid}/register", async (
             Guid publicId, RegisterCandidateApi r, AppDbContext db, ExamRegistrationService svc) =>

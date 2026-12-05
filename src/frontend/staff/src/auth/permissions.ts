@@ -15,4 +15,7 @@ export const P = {
   PapersCreate: "papers.create",
   PapersSubmit: "papers.submit",
   PapersReview: "papers.review",
+  ExaminationsSchedule: "examinations.schedule",
+  ExaminationsPublish: "examinations.publish",
+  SittingsSetTime: "sittings.set-time",
 } as const;
