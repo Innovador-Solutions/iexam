@@ -2,14 +2,25 @@ import type {
   AuditDetail,
   AuditQuery,
   AuditRow,
+  AssignRoleInput,
   CampusDto,
   ConfigurePaperInput,
+  CourseRow,
+  CourseVersionDetailRow,
   CourseVersionRow,
   CreateCampusInput,
+  CreateCourseInput,
+  CreateCourseVersionInput,
   CreateInstitutionInput,
   CreatePaperInput,
   CreateQuestionInput,
+  CreateSemesterInput,
+  CreateSubjectInput,
   CreateVenueInput,
+  MapSubjectInput,
+  RoleDto,
+  StaffUserDto,
+  CreateUserInput,
   AddSittingInput,
   ExamLiveRow,
   ExaminationRow,
@@ -123,6 +134,33 @@ export const api = {
   sittings: (examPublicId: string) => request<SittingRow[]>(`/examinations/${examPublicId}/sittings`),
   addSitting: (examPublicId: string, body: AddSittingInput) =>
     request<{ publicId: string }>(`/examinations/${examPublicId}/sittings`, { method: "POST", body: JSON.stringify(body) }),
+
+  // --- Administration: users & roles (Board-only) ---
+  roles: () => request<RoleDto[]>("/roles"),
+  users: () => request<StaffUserDto[]>("/users"),
+  createUser: (body: CreateUserInput) =>
+    request<{ id: number; userName: string }>("/users", { method: "POST", body: JSON.stringify(body) }),
+  assignRole: (userId: number, body: AssignRoleInput) =>
+    request<{ publicId: string }>(`/users/${userId}/roles`, { method: "POST", body: JSON.stringify(body) }),
+  revokeRole: (userId: number, assignmentPublicId: string) =>
+    request<void>(`/users/${userId}/roles/${assignmentPublicId}`, { method: "DELETE" }),
+  setUserStatus: (userId: number, status: string) =>
+    request<void>(`/users/${userId}/status`, { method: "POST", body: JSON.stringify({ status }) }),
+
+  // --- Administration: academic master data ---
+  courses: () => request<CourseRow[]>("/courses"),
+  createCourse: (body: CreateCourseInput) =>
+    request<{ publicId: string }>("/courses", { method: "POST", body: JSON.stringify(body) }),
+  courseVersionsFor: (coursePublicId: string) =>
+    request<CourseVersionDetailRow[]>(`/courses/${coursePublicId}/versions`),
+  createCourseVersion: (coursePublicId: string, body: CreateCourseVersionInput) =>
+    request<{ publicId: string }>(`/courses/${coursePublicId}/versions`, { method: "POST", body: JSON.stringify(body) }),
+  createSemester: (courseVersionPublicId: string, body: CreateSemesterInput) =>
+    request<{ publicId: string }>(`/course-versions/${courseVersionPublicId}/semesters`, { method: "POST", body: JSON.stringify(body) }),
+  createSubject: (body: CreateSubjectInput) =>
+    request<{ publicId: string }>("/subjects", { method: "POST", body: JSON.stringify(body) }),
+  mapSemesterSubject: (semesterPublicId: string, body: MapSubjectInput) =>
+    request<void>(`/semesters/${semesterPublicId}/subjects`, { method: "POST", body: JSON.stringify(body) }),
 
   // --- Academic read models (for paper authoring) ---
   courseVersions: () => request<CourseVersionRow[]>("/course-versions"),

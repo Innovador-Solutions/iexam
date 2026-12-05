@@ -217,3 +217,17 @@ input.mini { width: 74px; padding: 5px 7px; text-align: right; font: inherit; co
   background: var(--surface); border: 1px solid var(--border); border-radius: 7px; box-sizing: border-box; }
 .screen-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 @media (max-width: 920px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* --- Tabs (Organization / Administration sub-nav) --- */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+.tab.active { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+
+/* --- Inline add-rows (Academic master data) --- */
+.add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 2px; }
+.add-row input, .add-row select { font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; box-sizing: border-box; }
+.add-row .error { flex-basis: 100%; margin: 0; }
+input.mini-wide { width: 150px; }
+.error.small { font-size: 12px; }
+hr.sep { border: none; border-top: 1px solid var(--border); margin: 16px 0; }

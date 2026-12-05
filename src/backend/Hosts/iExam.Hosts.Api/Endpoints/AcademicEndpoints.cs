@@ -53,6 +53,21 @@ public static class AcademicEndpoints
             return Results.Created($"/api/v1/course-versions/{v.PublicId}", new { v.PublicId, v.VersionNo });
         }).RequireAuthorization(Policy.Permission(Permissions.CoursesManage));
 
+        courses.MapGet("/{coursePublicId:guid}/versions", async (Guid coursePublicId, AppDbContext db) =>
+        {
+            var course = await db.Set<Course>().AsNoTracking().FirstOrDefaultAsync(c => c.PublicId == coursePublicId);
+            if (course is null)
+            {
+                return Results.NotFound(new { errorCode = "course.not_found" });
+            }
+
+            var rows = await db.Set<CourseVersion>().AsNoTracking().Where(v => v.CourseId == course.Id)
+                .OrderBy(v => v.VersionNo)
+                .Select(v => new { v.PublicId, v.VersionNo, Status = v.Status.ToString(), v.EffectiveFrom, v.SemesterCount })
+                .ToListAsync();
+            return Results.Ok(rows);
+        }).RequireAuthorization(Policy.Permission(Permissions.CoursesManage));
+
         app.MapPost("/api/v1/course-versions/{versionPublicId:guid}/semesters", async (
             Guid versionPublicId, CreateSemesterRequest r, AppDbContext db, IAuditWriter audit) =>
         {
@@ -89,8 +104,9 @@ public static class AcademicEndpoints
             return Results.Created($"/api/v1/subjects/{s.PublicId}", new { s.PublicId, s.Code, s.Title });
         }).RequireAuthorization(Policy.Permission(Permissions.SubjectsManage));
 
-        // --- Read models for paper authoring (gated to paper setters so they can populate the
-        // authoring form without the master-data management permissions). ---
+        // --- Academic reference reads (non-sensitive, board-global master data). Any authenticated
+        // staff may read them: paper setters populate the authoring form, Board admins the academic
+        // management screens. Writes above stay gated to the relevant *.manage permissions. ---
         app.MapGet("/api/v1/course-versions", async (AppDbContext db) =>
         {
             var rows = await (from v in db.Set<CourseVersion>().AsNoTracking()
@@ -106,7 +122,7 @@ public static class AcademicEndpoints
                                   v.SemesterCount
                               }).ToListAsync();
             return Results.Ok(rows);
-        }).RequireAuthorization(Policy.Permission(Permissions.PapersCreate));
+        }).RequireAuthorization();
 
         app.MapGet("/api/v1/course-versions/{versionPublicId:guid}/semesters", async (Guid versionPublicId, AppDbContext db) =>
         {
@@ -121,7 +137,7 @@ public static class AcademicEndpoints
                 .Select(s => new { s.PublicId, s.Number, s.Title, s.PassingPercent })
                 .ToListAsync();
             return Results.Ok(rows);
-        }).RequireAuthorization(Policy.Permission(Permissions.PapersCreate));
+        }).RequireAuthorization();
 
         app.MapGet("/api/v1/semesters/{semesterPublicId:guid}/subjects", async (Guid semesterPublicId, AppDbContext db) =>
         {
@@ -138,7 +154,7 @@ public static class AcademicEndpoints
                               select new { subj.PublicId, subj.Code, subj.Title, subj.MaxMarks, subj.PassingMarks, ss.Weightage, ss.DisplayOrder })
                 .ToListAsync();
             return Results.Ok(rows);
-        }).RequireAuthorization(Policy.Permission(Permissions.PapersCreate));
+        }).RequireAuthorization();
 
         // Map a subject into a semester (the semester's 4–7 subjects).
         app.MapPost("/api/v1/semesters/{semesterPublicId:guid}/subjects", async (
