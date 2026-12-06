@@ -37,6 +37,7 @@ public static class IdentityModule
         .AddDefaultTokenProviders();
 
         services.AddSingleton<IPasswordHasher<PlatformAdmin>, PasswordHasher<PlatformAdmin>>();
+        services.AddSingleton<Application.MfaTicketService>();
         services.AddScoped<UserAuthorizationService>();
         services.AddScoped<DatabaseSeeder>();
 

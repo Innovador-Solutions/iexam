@@ -8,6 +8,22 @@ export interface Session {
   permissions: string[];
 }
 
+// ---- Auth / MFA ----
+export type LoginStatus = "ok" | "mfa_required" | "mfa_setup_required";
+export interface LoginResponse {
+  status: LoginStatus;
+  ticket?: string;
+}
+export interface MfaSetupResponse {
+  sharedKey: string;
+  authenticatorUri: string;
+  ticket: string;
+}
+export interface MfaEnableResponse {
+  status: string;
+  recoveryCodes: string[];
+}
+
 export interface ExaminationRow {
   publicId: string;
   code: string;

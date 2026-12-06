@@ -21,6 +21,9 @@ import type {
   CreateVenueInput,
   DocExtractionResult,
   EnrollmentRow,
+  LoginResponse,
+  MfaEnableResponse,
+  MfaSetupResponse,
   MatricDocType,
   MapSubjectInput,
   UpdateCampusInput,
@@ -116,7 +119,13 @@ function qs(params: Record<string, string | number | undefined>): string {
 export const api = {
   // --- Auth / session ---
   login: (userName: string, password: string) =>
-    request<void>("/auth/login", { method: "POST", body: JSON.stringify({ userName, password }) }),
+    request<LoginResponse>("/auth/login", { method: "POST", body: JSON.stringify({ userName, password }) }),
+  mfaVerify: (ticket: string, code: string) =>
+    request<{ status: string }>("/auth/mfa/verify", { method: "POST", body: JSON.stringify({ ticket, code }) }),
+  mfaSetup: (ticket: string) =>
+    request<MfaSetupResponse>("/auth/mfa/setup", { method: "POST", body: JSON.stringify({ ticket }) }),
+  mfaEnable: (ticket: string, code: string) =>
+    request<MfaEnableResponse>("/auth/mfa/enable", { method: "POST", body: JSON.stringify({ ticket, code }) }),
   me: () => request<Session>("/auth/me"),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
 
