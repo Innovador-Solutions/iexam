@@ -34,6 +34,12 @@ public static class PaperEndpoints
                     p.Code,
                     p.Title,
                     ExamType = p.ExamType.ToString(),
+                    CourseVersionPublicId = db.Set<CourseVersion>()
+                        .Where(cv => cv.Id == p.CourseVersionId).Select(cv => (Guid?)cv.PublicId).FirstOrDefault(),
+                    CourseLabel = (from cv in db.Set<CourseVersion>()
+                                   join c in db.Set<Course>() on cv.CourseId equals c.Id
+                                   where cv.Id == p.CourseVersionId
+                                   select c.Code + " v" + cv.VersionNo).FirstOrDefault(),
                     Version = p.Versions.OrderByDescending(v => v.VersionNo).Select(v => new
                     {
                         v.PublicId,

@@ -198,3 +198,36 @@ label.inline input { width: auto; }
   .session-box { border-top: none; padding-top: 0; margin: 0; margin-left: auto; }
   .split, .diff { grid-template-columns: 1fr; }
 }
+
+/* --- Paper authoring form --- */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.block { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.block > input, .block > select, .block > textarea {
+  font: inherit; color: var(--text); background: var(--surface); padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: 9px; width: 100%; box-sizing: border-box;
+}
+.checks { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 4px 0 14px; }
+.check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text); font-weight: 600; }
+.check input { width: auto; }
+.pill { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface-2); letter-spacing: 0; text-transform: none; vertical-align: middle; }
+.pill.ok { color: var(--ok); border-color: var(--ok); }
+.pill.bad { color: var(--bad); border-color: var(--bad); }
+input.mini { width: 74px; padding: 5px 7px; text-align: right; font: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 7px; box-sizing: border-box; }
+.screen-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (max-width: 920px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* --- Tabs (Organization / Administration sub-nav) --- */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+.tab.active { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+
+/* --- Inline add-rows (Academic master data) --- */
+.add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 2px; }
+.add-row input, .add-row select { font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; box-sizing: border-box; }
+.add-row .error { flex-basis: 100%; margin: 0; }
+input.mini-wide { width: 150px; }
+.error.small { font-size: 12px; }
+hr.sep { border: none; border-top: 1px solid var(--border); margin: 16px 0; }

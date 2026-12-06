@@ -25,4 +25,8 @@ export const P = {
   InstitutionsManage: "institutions.manage",
   CampusesManage: "campuses.manage",
   VenuesManage: "venues.manage",
+  UsersManage: "users.manage",
+  RolesManage: "roles.manage",
+  CoursesManage: "courses.manage",
+  SemestersManage: "semesters.manage",
 } as const;

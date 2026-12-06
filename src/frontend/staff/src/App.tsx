@@ -8,9 +8,10 @@ import { QuestionBankScreen } from "./screens/QuestionBankScreen";
 import { PapersScreen } from "./screens/PapersScreen";
 import { RegistrationsScreen } from "./screens/RegistrationsScreen";
 import { OrganizationScreen } from "./screens/OrganizationScreen";
+import { AdministrationScreen } from "./screens/AdministrationScreen";
 import { AuditScreen } from "./screens/AuditScreen";
 
-type Nav = "dashboard" | "exams" | "questions" | "papers" | "registrations" | "organization" | "audit";
+type Nav = "dashboard" | "exams" | "questions" | "papers" | "registrations" | "organization" | "administration" | "audit";
 
 export function App() {
   const { session, loading, logout, can } = useSession();
@@ -30,6 +31,7 @@ export function App() {
     { key: "papers", label: "Papers", show: can(P.PapersCreate) || can(P.PapersReview) || can(P.PapersSubmit) },
     { key: "registrations", label: "Registrations", show: can(P.RegistrationsApprove) || can(P.RegistrationsSubmit) },
     { key: "organization", label: "Organization", show: can(P.InstitutionsManage) || can(P.CampusesManage) || can(P.VenuesManage) || can(P.ReportsView) },
+    { key: "administration", label: "Administration", show: can(P.UsersManage) || can(P.CoursesManage) || can(P.SemestersManage) || can(P.SubjectsManage) },
     { key: "audit", label: "Audit", show: can(P.AuditView) },
   ];
   const visible = tabs.filter((t) => t.show);
@@ -59,6 +61,7 @@ export function App() {
         {active === "papers" && <PapersScreen />}
         {active === "registrations" && <RegistrationsScreen />}
         {active === "organization" && <OrganizationScreen />}
+        {active === "administration" && <AdministrationScreen />}
         {active === "audit" && <AuditScreen />}
         {visible.length === 0 && <div className="card">You do not have access to any console sections.</div>}
       </main>

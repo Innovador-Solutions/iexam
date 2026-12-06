@@ -160,7 +160,81 @@ export interface PaperRow {
   code: string;
   title: string;
   examType: string;
+  courseVersionPublicId: string | null;
+  courseLabel: string | null;
   version: PaperVersionSummary | null;
+}
+
+// ---- Paper authoring ----
+export type ExamType = 0 | 1 | 2; // Modular, SemesterEnd, Comprehensive
+export type PaperMode = 0 | 1; // Fixed, Pool
+export type OrderingMode = 0 | 1 | 2; // FullShuffle, SectionedShuffle, Fixed
+export type MultiAnswerPolicy = 0 | 1 | 2; // AllOrNothing, PartialNoWrong, PartialWithPenalty
+
+export interface CourseVersionRow {
+  publicId: string;
+  courseCode: string;
+  courseTitle: string;
+  versionNo: number;
+  status: string;
+  semesterCount: number;
+}
+
+export interface SemesterRow {
+  publicId: string;
+  number: number;
+  title: string;
+  passingPercent: number;
+}
+
+export interface SemesterSubjectRow {
+  publicId: string;
+  code: string;
+  title: string;
+  maxMarks: number;
+  passingMarks: number;
+  weightage: number;
+  displayOrder: number;
+}
+
+export interface CreatePaperInput {
+  code: string;
+  title: string;
+  examType: ExamType;
+  courseVersionPublicId: string;
+}
+
+export interface PaperSubjectInput {
+  subjectPublicId: string;
+  questionPercent: number;
+  marksPercent: number;
+  minPassPercent?: number;
+  displayOrder: number;
+}
+
+export interface PaperRuleInput {
+  subjectPublicId: string;
+  difficulty: Difficulty;
+  questionCount: number;
+  marksPerQuestion: number;
+  negativeMarksPerQuestion: number;
+}
+
+export interface ConfigurePaperInput {
+  paperMode: PaperMode;
+  totalQuestions: number;
+  totalMarks: number;
+  passingPercent: number;
+  comprehensivePassPercent?: number;
+  durationMinutes: number;
+  multiAnswerPolicy: MultiAnswerPolicy;
+  negativeMarking: boolean;
+  orderingMode: OrderingMode;
+  shuffleOptions: boolean;
+  allowBackNavigation: boolean;
+  semesterPublicIds: string[];
+  subjects: PaperSubjectInput[];
+  rules: PaperRuleInput[];
 }
 
 export interface SubjectDistribution {
@@ -218,6 +292,102 @@ export interface RegistrationRow {
   status: string;
   attemptNo: number;
   rejectionReason: string | null;
+}
+
+// ---- Administration: users & roles ----
+export interface RoleDto {
+  publicId: string;
+  code: string;
+  name: string;
+  level: string;
+  isSystem: boolean;
+  permissionCount: number;
+}
+
+export interface UserRoleDto {
+  publicId: string;
+  roleCode: string;
+  roleName: string;
+  scopeType: string;
+  institutionPublicId: string | null;
+  institutionName: string | null;
+}
+
+export interface StaffUserDto {
+  id: number;
+  userName: string;
+  fullName: string;
+  email: string | null;
+  status: string;
+  institutionPublicId: string | null;
+  institutionName: string | null;
+  roles: UserRoleDto[];
+}
+
+export interface CreateUserInput {
+  userName: string;
+  fullName: string;
+  email?: string;
+  password: string;
+  institutionPublicId?: string;
+  designation?: string;
+}
+
+export interface AssignRoleInput {
+  rolePublicId: string;
+  scopeType: "Board" | "Institution";
+  institutionPublicId?: string;
+}
+
+// ---- Administration: academic master data ----
+export type QualificationType = 0 | 1 | 2 | 3; // Certificate, Diploma, AdvancedDiploma, Other
+
+export interface CourseRow {
+  publicId: string;
+  code: string;
+  title: string;
+  status: string;
+}
+
+export interface CourseVersionDetailRow {
+  publicId: string;
+  versionNo: number;
+  status: string;
+  effectiveFrom: string;
+  semesterCount: number;
+}
+
+export interface CreateCourseInput {
+  code: string;
+  title: string;
+  description?: string;
+  qualificationType: QualificationType;
+}
+
+export interface CreateCourseVersionInput {
+  versionNo: number;
+  effectiveFrom: string; // yyyy-mm-dd
+  semesterCount: number;
+}
+
+export interface CreateSemesterInput {
+  number: number;
+  title: string;
+  passingPercent: number;
+}
+
+export interface CreateSubjectInput {
+  code: string;
+  title: string;
+  maxMarks: number;
+  passingMarks: number;
+}
+
+export interface MapSubjectInput {
+  subjectPublicId: string;
+  weightage: number;
+  isExamEligible: boolean;
+  displayOrder: number;
 }
 
 // ---- Organization ----
