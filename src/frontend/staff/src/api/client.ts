@@ -16,14 +16,31 @@ import type {
   CreateQuestionInput,
   CreateSemesterInput,
   CreateSubjectInput,
+  CreateStudentInput,
+  CreateEnrollmentInput,
   CreateVenueInput,
+  DocExtractionResult,
+  EnrollmentRow,
+  LoginResponse,
+  MfaEnableResponse,
+  MfaSetupResponse,
+  MatricDocType,
   MapSubjectInput,
+  UpdateCampusInput,
+  UpdateInstitutionInput,
+  UpdateVenueInput,
   RoleDto,
   StaffUserDto,
   CreateUserInput,
   AddSittingInput,
+  AttemptControlResult,
   ExamLiveRow,
   ExaminationRow,
+  IncidentRow,
+  IssuedCredentialResult,
+  LiveCandidateRow,
+  OperationsRow,
+  RaiseIncidentInput,
   InstitutionDto,
   Paged,
   PaperRow,
@@ -102,7 +119,13 @@ function qs(params: Record<string, string | number | undefined>): string {
 export const api = {
   // --- Auth / session ---
   login: (userName: string, password: string) =>
-    request<void>("/auth/login", { method: "POST", body: JSON.stringify({ userName, password }) }),
+    request<LoginResponse>("/auth/login", { method: "POST", body: JSON.stringify({ userName, password }) }),
+  mfaVerify: (ticket: string, code: string) =>
+    request<{ status: string }>("/auth/mfa/verify", { method: "POST", body: JSON.stringify({ ticket, code }) }),
+  mfaSetup: (ticket: string) =>
+    request<MfaSetupResponse>("/auth/mfa/setup", { method: "POST", body: JSON.stringify({ ticket }) }),
+  mfaEnable: (ticket: string, code: string) =>
+    request<MfaEnableResponse>("/auth/mfa/enable", { method: "POST", body: JSON.stringify({ ticket, code }) }),
   me: () => request<Session>("/auth/me"),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
 
@@ -189,6 +212,21 @@ export const api = {
   reviewPaper: (versionPublicId: string, action: ReviewAction, comments?: string) =>
     request<void>(`/paper-versions/${versionPublicId}/review`, { method: "POST", body: JSON.stringify({ action, comments }) }),
 
+  // --- Institution data entry: students, enrollments, documents ---
+  createStudent: (body: CreateStudentInput) =>
+    request<{ publicId: string }>("/students", { method: "POST", body: JSON.stringify(body) }),
+  enrollments: () => request<EnrollmentRow[]>("/enrollments"),
+  createEnrollment: (body: CreateEnrollmentInput) =>
+    request<{ publicId: string }>("/enrollments", { method: "POST", body: JSON.stringify(body) }),
+  uploadDocument: (enrollmentPublicId: string, docType: MatricDocType, contentBase64: string, contentType: string) =>
+    request<DocExtractionResult>(`/enrollments/${enrollmentPublicId}/documents`, { method: "POST", body: JSON.stringify({ docType, contentBase64, contentType }) }),
+  verifyEnrollment: (enrollmentPublicId: string, corrections: Record<string, string | null>, discrepancyNotes?: string) =>
+    request<void>(`/enrollments/${enrollmentPublicId}/verify`, { method: "POST", body: JSON.stringify({ corrections, discrepancyNotes }) }),
+  submitEnrollment: (enrollmentPublicId: string) =>
+    request<void>(`/enrollments/${enrollmentPublicId}/submit`, { method: "POST" }),
+  approveEnrollment: (enrollmentPublicId: string) =>
+    request<void>(`/enrollments/${enrollmentPublicId}/approve`, { method: "POST" }),
+
   // --- Registrations ---
   students: () => request<StudentRow[]>("/students"),
   registrations: (examPublicId: string, status?: string) =>
@@ -198,6 +236,36 @@ export const api = {
   approveRegistration: (publicId: string) => request<void>(`/exam-registrations/${publicId}/approve`, { method: "POST" }),
   rejectRegistration: (publicId: string, reason: string) =>
     request<void>(`/exam-registrations/${publicId}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
+
+  // --- Exam operations: credentials, admit cards, attendance ---
+  operations: (examPublicId: string) =>
+    request<OperationsRow[]>(`/monitoring/examinations/${examPublicId}/operations`),
+  generateCredential: (registrationPublicId: string) =>
+    request<IssuedCredentialResult>(`/exam-registrations/${registrationPublicId}/credential`, { method: "POST" }),
+  revealCredential: (registrationPublicId: string, reason: string) =>
+    request<{ password: string }>(`/exam-registrations/${registrationPublicId}/credential/reveal`, { method: "POST", body: JSON.stringify({ reason }) }),
+  generateAdmitCard: (registrationPublicId: string) =>
+    request<{ publicId: string; qrToken: string }>(`/exam-registrations/${registrationPublicId}/admit-card`, { method: "POST" }),
+  admitCardPdfUrl: (admitCardPublicId: string) => `${BASE}/admit-cards/${admitCardPublicId}/pdf`,
+  attendanceScan: (token: string, examVenuePublicId: string, deviceId?: string) =>
+    request<{ present: boolean; alreadyPresent: boolean; registrationPublicId: string; candidate: { studentNo: string; studentName: string; institutionName: string; examinationTitle: string } }>(
+      "/attendance/scan", { method: "POST", body: JSON.stringify({ token, examVenuePublicId, deviceId }) }),
+  attendanceOverride: (registrationPublicId: string, status: number, examVenuePublicId: string, reason: string) =>
+    request<void>(`/exam-registrations/${registrationPublicId}/attendance/override`, { method: "POST", body: JSON.stringify({ status, examVenuePublicId, reason }) }),
+
+  // --- Live exam control (controller) ---
+  liveCandidates: (examPublicId: string) =>
+    request<LiveCandidateRow[]>(`/monitoring/examinations/${examPublicId}/candidates`),
+  extendAttempt: (attemptPublicId: string, addMinutes: number, reason: string) =>
+    request<AttemptControlResult>(`/attempts/${attemptPublicId}/extend`, { method: "POST", body: JSON.stringify({ addMinutes, reason }) }),
+  reopenAttempt: (attemptPublicId: string, addMinutes: number, reason: string) =>
+    request<AttemptControlResult>(`/attempts/${attemptPublicId}/reopen`, { method: "POST", body: JSON.stringify({ addMinutes, reason }) }),
+  disqualifyAttempt: (attemptPublicId: string, reason: string) =>
+    request<AttemptControlResult>(`/attempts/${attemptPublicId}/disqualify`, { method: "POST", body: JSON.stringify({ reason }) }),
+  incidents: (examPublicId: string) =>
+    request<IncidentRow[]>(`/examinations/${examPublicId}/incidents`),
+  raiseIncident: (examPublicId: string, body: RaiseIncidentInput) =>
+    request<{ raised: boolean }>(`/examinations/${examPublicId}/incidents`, { method: "POST", body: JSON.stringify(body) }),
 
   // --- Organization ---
   institutions: (page = 1, pageSize = 50) =>
@@ -209,6 +277,18 @@ export const api = {
     request<CampusDto>("/campuses", { method: "POST", body: JSON.stringify(body) }),
   createVenue: (body: CreateVenueInput) =>
     request<VenueRow>("/venues", { method: "POST", body: JSON.stringify(body) }),
+  updateInstitution: (publicId: string, body: UpdateInstitutionInput) =>
+    request<InstitutionDto>(`/institutions/${publicId}`, { method: "PUT", body: JSON.stringify(body) }),
+  setInstitutionStatus: (publicId: string, status: string) =>
+    request<void>(`/institutions/${publicId}/status`, { method: "POST", body: JSON.stringify({ status }) }),
+  updateCampus: (publicId: string, body: UpdateCampusInput) =>
+    request<CampusDto>(`/campuses/${publicId}`, { method: "PUT", body: JSON.stringify(body) }),
+  setCampusStatus: (publicId: string, status: string) =>
+    request<void>(`/campuses/${publicId}/status`, { method: "POST", body: JSON.stringify({ status }) }),
+  updateVenue: (publicId: string, body: UpdateVenueInput) =>
+    request<VenueRow>(`/venues/${publicId}`, { method: "PUT", body: JSON.stringify(body) }),
+  setVenueStatus: (publicId: string, status: string) =>
+    request<void>(`/venues/${publicId}/status`, { method: "POST", body: JSON.stringify({ status }) }),
 
   // --- Audit ---
   audit: (q: AuditQuery) =>

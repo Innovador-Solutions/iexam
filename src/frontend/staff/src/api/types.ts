@@ -8,6 +8,22 @@ export interface Session {
   permissions: string[];
 }
 
+// ---- Auth / MFA ----
+export type LoginStatus = "ok" | "mfa_required" | "mfa_setup_required";
+export interface LoginResponse {
+  status: LoginStatus;
+  ticket?: string;
+}
+export interface MfaSetupResponse {
+  sharedKey: string;
+  authenticatorUri: string;
+  ticket: string;
+}
+export interface MfaEnableResponse {
+  status: string;
+  recoveryCodes: string[];
+}
+
 export interface ExaminationRow {
   publicId: string;
   code: string;
@@ -252,6 +268,65 @@ export interface PaperValidation {
 
 export type ReviewAction = "Approve" | "Reject" | "Return";
 
+// ---- Exam operations (credentials / admit cards / attendance) ----
+export interface OperationsRow {
+  registrationPublicId: string;
+  studentNo: string;
+  fullName: string;
+  registrationStatus: string;
+  attemptNo: number;
+  credentialIssued: boolean;
+  credentialRetrievable: boolean;
+  credentialExpiresUtc: string | null;
+  admitCardIssued: boolean;
+  admitCardPublicId: string | null;
+  attendanceStatus: string; // NotMarked | Present | Absent | Disqualified
+}
+
+export interface IssuedCredentialResult {
+  registrationPublicId: string;
+  password: string;
+  expiresUtc: string;
+}
+
+// ---- Live exam control ----
+export interface LiveCandidateRow {
+  registrationPublicId: string;
+  attemptPublicId: string | null;
+  studentNo: string;
+  fullName: string;
+  institutionName: string;
+  attemptStatus: string; // NotStarted | InProgress | Submitted | AutoSubmitted | Terminated | Scored | Reopened
+  startedAtUtc: string | null;
+  deadlineUtc: string | null;
+  submittedAtUtc: string | null;
+  attendanceStatus: string;
+}
+
+export interface AttemptControlResult {
+  attemptPublicId: string;
+  status: string;
+  deadlineUtc: string | null;
+}
+
+export interface IncidentRow {
+  id: number;
+  occurredAtUtc: string;
+  actorId: number | null;
+  actorRole: string | null;
+  type: string | null;
+  description: string | null;
+  attemptPublicId: string | null;
+  registrationPublicId: string | null;
+}
+
+export interface RaiseIncidentInput {
+  attemptPublicId?: string;
+  registrationPublicId?: string;
+  type: string;
+  description: string;
+}
+
 // ---- Scheduling ----
 export interface VenueRow {
   publicId: string;
@@ -410,6 +485,68 @@ export interface CampusDto {
   code: string;
   name: string;
   status: string;
+  institutionPublicId: string | null;
+}
+
+// ---- Institution-side data entry: students, enrollments, documents ----
+export type Gender = 0 | 1 | 2; // Male, Female, Other
+export type MatricDocType = 0 | 1; // Marksheet, PassCertificate
+
+export interface CreateStudentInput {
+  institutionPublicId: string;
+  campusPublicId: string;
+  fullName: string;
+  fatherName?: string;
+  dateOfBirth?: string; // yyyy-mm-dd
+  cnic?: string;
+  email?: string;
+  mobile?: string;
+}
+
+export interface EnrollmentRow {
+  publicId: string;
+  enrollmentNo: string;
+  status: string;
+  studentNo: string | null;
+  fullName: string | null;
+  courseLabel: string | null;
+}
+
+export interface CreateEnrollmentInput {
+  studentPublicId: string;
+  courseVersionPublicId: string;
+}
+
+export interface ExtractedField {
+  name: string;
+  value: string | null;
+  confidence: number;
+}
+
+export interface DocExtractionResult {
+  provider: string;
+  modelVersion: string | null;
+  minConfidence: number;
+  fields: ExtractedField[];
+}
+
+// ---- Organization edits ----
+export interface UpdateInstitutionInput {
+  name: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  address?: string;
+}
+
+export interface UpdateCampusInput {
+  name: string;
+  address?: string;
+}
+
+export interface UpdateVenueInput {
+  name: string;
+  capacity?: number;
+  address?: string;
 }
 
 export interface CreateInstitutionInput {

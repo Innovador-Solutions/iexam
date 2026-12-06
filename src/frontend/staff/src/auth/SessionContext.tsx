@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiException, api } from "../api/client";
-import type { Session } from "../api/types";
+import type { LoginResponse, Session } from "../api/types";
 
 interface SessionCtx {
   session: Session | null;
   loading: boolean;
-  login: (userName: string, password: string) => Promise<void>;
+  login: (userName: string, password: string) => Promise<LoginResponse>;
+  refresh: () => Promise<void>;
   logout: () => Promise<void>;
   can: (permission: string) => boolean;
 }
@@ -32,8 +33,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (userName: string, password: string) => {
-      await api.login(userName, password);
-      setSession(await api.me());
+      const res = await api.login(userName, password);
+      if (res.status === "ok") {
+        setSession(await api.me());
+      }
+      return res;
     },
     [],
   );
@@ -52,7 +56,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [session],
   );
 
-  const value = useMemo<SessionCtx>(() => ({ session, loading, login, logout, can }), [session, loading, login, logout, can]);
+  const value = useMemo<SessionCtx>(() => ({ session, loading, login, refresh, logout, can }), [session, loading, login, refresh, logout, can]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

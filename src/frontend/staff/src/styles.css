@@ -231,3 +231,30 @@ input.mini { width: 74px; padding: 5px 7px; text-align: right; font: inherit; co
 input.mini-wide { width: 150px; }
 .error.small { font-size: 12px; }
 hr.sep { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ---- Exam operations & live control ---- */
+.cred-box { display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--surface-2); border: 1px solid var(--ok); border-radius: 11px; padding: 12px 14px; margin: 12px 0; }
+.cred-box .secret { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; font-weight: 700;
+  letter-spacing: 0.08em; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; }
+a.btn-link { display: inline-block; text-decoration: none; color: var(--primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600; margin-right: 6px; }
+.att-override { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.scan-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 14px; margin: 12px 0; }
+.scan-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.scan-row input { flex: 1; min-width: 220px; }
+.auto-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; }
+
+/* ---- Institution data: document upload ---- */
+label.btn-upload { display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 12px;
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); margin-right: 6px; }
+label.btn-upload.disabled { opacity: 0.5; cursor: default; }
+
+/* ---- MFA login steps ---- */
+.mfa-key { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.mfa-key-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+code.break { word-break: break-all; font-size: 11px; color: var(--muted); }
+.recovery-codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.recovery-codes code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; letter-spacing: 0.05em; text-align: center; }

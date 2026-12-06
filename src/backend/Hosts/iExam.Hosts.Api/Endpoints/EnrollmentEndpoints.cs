@@ -104,10 +104,28 @@ public static class EnrollmentEndpoints
             (await svc.ApproveAsync(enrollmentPublicId)).ToHttpResult(Results.NoContent()))
             .RequireAuthorization(Policy.Permission(Permissions.EnrollmentsApprove));
 
-        enroll.MapGet("/", async (AppDbContext db) =>
-            Results.Ok(await db.Set<CourseEnrollment>().AsNoTracking().OrderByDescending(e => e.Id)
-                .Select(e => new { e.PublicId, e.EnrollmentNo, Status = e.Status.ToString(), e.CourseVersionId }).ToListAsync()))
-            .RequireAuthorization(Policy.Permission(Permissions.EnrollmentsCreate));
+        enroll.MapGet("/", async (AppDbContext db, CancellationToken ct) =>
+        {
+            var rows = await (
+                from e in db.Set<CourseEnrollment>().AsNoTracking()
+                join s in db.Set<Student>().AsNoTracking() on e.StudentId equals s.Id into sj
+                from s in sj.DefaultIfEmpty()
+                join cv in db.Set<CourseVersion>().AsNoTracking() on e.CourseVersionId equals cv.Id into cvj
+                from cv in cvj.DefaultIfEmpty()
+                join c in db.Set<Course>().AsNoTracking() on cv.CourseId equals c.Id into cj
+                from c in cj.DefaultIfEmpty()
+                orderby e.Id descending
+                select new
+                {
+                    e.PublicId,
+                    e.EnrollmentNo,
+                    Status = e.Status.ToString(),
+                    StudentNo = s != null ? s.StudentNo : null,
+                    FullName = s != null ? s.FullName : null,
+                    CourseLabel = c != null ? c.Code + " v" + cv.VersionNo : null
+                }).Take(2000).ToListAsync(ct);
+            return Results.Ok(rows);
+        }).RequireAuthorization(Policy.Permission(Permissions.EnrollmentsCreate));
 
         // --- Eligibility ---
         app.MapPost("/api/v1/eligibility/evaluate", async (

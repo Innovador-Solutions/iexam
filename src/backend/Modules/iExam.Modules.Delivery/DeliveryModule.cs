@@ -35,4 +35,11 @@ public static class DeliveryModule
         services.AddScoped<Application.CandidatePaperGenerator>();
         return services;
     }
+
+    /// <summary>Registers the EF-backed live attempt controller (extend/reopen/disqualify; AppDbContext hosts only).</summary>
+    public static IServiceCollection AddAttemptControl(this IServiceCollection services)
+    {
+        services.AddScoped<Application.AttemptControlService>();
+        return services;
+    }
 }

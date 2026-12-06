@@ -39,6 +39,7 @@ builder.Services.AddExaminationsModule();
 builder.Services.AddNotificationsModule();
 builder.Services.AddDeliveryModule(builder.Configuration, connectionString);
 builder.Services.AddCandidatePaperGenerator();
+builder.Services.AddAttemptControl();
 builder.Services.AddResultsCore(connectionString);
 builder.Services.AddResultsManagement();
 builder.Services.AddMonitoringModule(connectionString);
@@ -81,6 +82,7 @@ app.MapExaminationEndpoints();
 app.MapCredentialAttendanceEndpoints();
 app.MapResultEndpoints();
 app.MapMonitoringEndpoints();
+app.MapLiveControlEndpoints();
 app.MapAuditEndpoints();
 
 app.Run();
