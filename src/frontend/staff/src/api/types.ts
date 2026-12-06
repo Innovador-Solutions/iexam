@@ -252,6 +252,65 @@ export interface PaperValidation {
 
 export type ReviewAction = "Approve" | "Reject" | "Return";
 
+// ---- Exam operations (credentials / admit cards / attendance) ----
+export interface OperationsRow {
+  registrationPublicId: string;
+  studentNo: string;
+  fullName: string;
+  registrationStatus: string;
+  attemptNo: number;
+  credentialIssued: boolean;
+  credentialRetrievable: boolean;
+  credentialExpiresUtc: string | null;
+  admitCardIssued: boolean;
+  admitCardPublicId: string | null;
+  attendanceStatus: string; // NotMarked | Present | Absent | Disqualified
+}
+
+export interface IssuedCredentialResult {
+  registrationPublicId: string;
+  password: string;
+  expiresUtc: string;
+}
+
+// ---- Live exam control ----
+export interface LiveCandidateRow {
+  registrationPublicId: string;
+  attemptPublicId: string | null;
+  studentNo: string;
+  fullName: string;
+  institutionName: string;
+  attemptStatus: string; // NotStarted | InProgress | Submitted | AutoSubmitted | Terminated | Scored | Reopened
+  startedAtUtc: string | null;
+  deadlineUtc: string | null;
+  submittedAtUtc: string | null;
+  attendanceStatus: string;
+}
+
+export interface AttemptControlResult {
+  attemptPublicId: string;
+  status: string;
+  deadlineUtc: string | null;
+}
+
+export interface IncidentRow {
+  id: number;
+  occurredAtUtc: string;
+  actorId: number | null;
+  actorRole: string | null;
+  type: string | null;
+  description: string | null;
+  attemptPublicId: string | null;
+  registrationPublicId: string | null;
+}
+
+export interface RaiseIncidentInput {
+  attemptPublicId?: string;
+  registrationPublicId?: string;
+  type: string;
+  description: string;
+}
+
 // ---- Scheduling ----
 export interface VenueRow {
   publicId: string;

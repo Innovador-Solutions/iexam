@@ -231,3 +231,16 @@ input.mini { width: 74px; padding: 5px 7px; text-align: right; font: inherit; co
 input.mini-wide { width: 150px; }
 .error.small { font-size: 12px; }
 hr.sep { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ---- Exam operations & live control ---- */
+.cred-box { display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--surface-2); border: 1px solid var(--ok); border-radius: 11px; padding: 12px 14px; margin: 12px 0; }
+.cred-box .secret { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; font-weight: 700;
+  letter-spacing: 0.08em; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; }
+a.btn-link { display: inline-block; text-decoration: none; color: var(--primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600; margin-right: 6px; }
+.att-override { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.scan-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 14px; margin: 12px 0; }
+.scan-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.scan-row input { flex: 1; min-width: 220px; }
+.auto-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; }

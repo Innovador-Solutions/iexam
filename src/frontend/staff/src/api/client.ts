@@ -22,8 +22,14 @@ import type {
   StaffUserDto,
   CreateUserInput,
   AddSittingInput,
+  AttemptControlResult,
   ExamLiveRow,
   ExaminationRow,
+  IncidentRow,
+  IssuedCredentialResult,
+  LiveCandidateRow,
+  OperationsRow,
+  RaiseIncidentInput,
   InstitutionDto,
   Paged,
   PaperRow,
@@ -198,6 +204,36 @@ export const api = {
   approveRegistration: (publicId: string) => request<void>(`/exam-registrations/${publicId}/approve`, { method: "POST" }),
   rejectRegistration: (publicId: string, reason: string) =>
     request<void>(`/exam-registrations/${publicId}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
+
+  // --- Exam operations: credentials, admit cards, attendance ---
+  operations: (examPublicId: string) =>
+    request<OperationsRow[]>(`/monitoring/examinations/${examPublicId}/operations`),
+  generateCredential: (registrationPublicId: string) =>
+    request<IssuedCredentialResult>(`/exam-registrations/${registrationPublicId}/credential`, { method: "POST" }),
+  revealCredential: (registrationPublicId: string, reason: string) =>
+    request<{ password: string }>(`/exam-registrations/${registrationPublicId}/credential/reveal`, { method: "POST", body: JSON.stringify({ reason }) }),
+  generateAdmitCard: (registrationPublicId: string) =>
+    request<{ publicId: string; qrToken: string }>(`/exam-registrations/${registrationPublicId}/admit-card`, { method: "POST" }),
+  admitCardPdfUrl: (admitCardPublicId: string) => `${BASE}/admit-cards/${admitCardPublicId}/pdf`,
+  attendanceScan: (token: string, examVenuePublicId: string, deviceId?: string) =>
+    request<{ present: boolean; alreadyPresent: boolean; registrationPublicId: string; candidate: { studentNo: string; studentName: string; institutionName: string; examinationTitle: string } }>(
+      "/attendance/scan", { method: "POST", body: JSON.stringify({ token, examVenuePublicId, deviceId }) }),
+  attendanceOverride: (registrationPublicId: string, status: number, examVenuePublicId: string, reason: string) =>
+    request<void>(`/exam-registrations/${registrationPublicId}/attendance/override`, { method: "POST", body: JSON.stringify({ status, examVenuePublicId, reason }) }),
+
+  // --- Live exam control (controller) ---
+  liveCandidates: (examPublicId: string) =>
+    request<LiveCandidateRow[]>(`/monitoring/examinations/${examPublicId}/candidates`),
+  extendAttempt: (attemptPublicId: string, addMinutes: number, reason: string) =>
+    request<AttemptControlResult>(`/attempts/${attemptPublicId}/extend`, { method: "POST", body: JSON.stringify({ addMinutes, reason }) }),
+  reopenAttempt: (attemptPublicId: string, addMinutes: number, reason: string) =>
+    request<AttemptControlResult>(`/attempts/${attemptPublicId}/reopen`, { method: "POST", body: JSON.stringify({ addMinutes, reason }) }),
+  disqualifyAttempt: (attemptPublicId: string, reason: string) =>
+    request<AttemptControlResult>(`/attempts/${attemptPublicId}/disqualify`, { method: "POST", body: JSON.stringify({ reason }) }),
+  incidents: (examPublicId: string) =>
+    request<IncidentRow[]>(`/examinations/${examPublicId}/incidents`),
+  raiseIncident: (examPublicId: string, body: RaiseIncidentInput) =>
+    request<{ raised: boolean }>(`/examinations/${examPublicId}/incidents`, { method: "POST", body: JSON.stringify(body) }),
 
   // --- Organization ---
   institutions: (page = 1, pageSize = 50) =>

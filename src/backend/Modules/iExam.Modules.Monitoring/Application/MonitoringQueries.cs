@@ -31,7 +31,7 @@ public sealed record SystemHealth(
 /// (see every institution), institution-scoped callers pass their id set. Pure SQL aggregation so the
 /// dashboards stay cheap under load.
 /// </summary>
-public sealed class MonitoringQueries(MonitoringConnectionFactory connectionFactory)
+public sealed partial class MonitoringQueries(MonitoringConnectionFactory connectionFactory)
 {
     /// <summary>Examinations currently in a live window (Locked/Live/Suspended) with attempt progress.</summary>
     public async Task<IReadOnlyList<ExamLiveRow>> GetLiveAsync(IReadOnlyCollection<long>? institutionIds, CancellationToken ct)
