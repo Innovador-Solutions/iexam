@@ -7,13 +7,14 @@ import { ExamsScreen } from "./screens/ExamsScreen";
 import { QuestionBankScreen } from "./screens/QuestionBankScreen";
 import { PapersScreen } from "./screens/PapersScreen";
 import { RegistrationsScreen } from "./screens/RegistrationsScreen";
+import { StudentsScreen } from "./screens/StudentsScreen";
 import { OperationsScreen } from "./screens/OperationsScreen";
 import { LiveControlScreen } from "./screens/LiveControlScreen";
 import { OrganizationScreen } from "./screens/OrganizationScreen";
 import { AdministrationScreen } from "./screens/AdministrationScreen";
 import { AuditScreen } from "./screens/AuditScreen";
 
-type Nav = "dashboard" | "exams" | "questions" | "papers" | "registrations" | "operations" | "livecontrol" | "organization" | "administration" | "audit";
+type Nav = "dashboard" | "exams" | "questions" | "papers" | "students" | "registrations" | "operations" | "livecontrol" | "organization" | "administration" | "audit";
 
 export function App() {
   const { session, loading, logout, can } = useSession();
@@ -31,6 +32,7 @@ export function App() {
     { key: "exams", label: "Examinations", show: can(P.ReportsView) || can(P.ExaminationsSchedule) || can(P.ExaminationsPublish) },
     { key: "questions", label: "Question bank", show: can(P.QuestionsView) },
     { key: "papers", label: "Papers", show: can(P.PapersCreate) || can(P.PapersReview) || can(P.PapersSubmit) },
+    { key: "students", label: "Institution data", show: can(P.StudentsCreate) || can(P.EnrollmentsCreate) },
     { key: "registrations", label: "Registrations", show: can(P.RegistrationsApprove) || can(P.RegistrationsSubmit) },
     { key: "operations", label: "Operations", show: can(P.CredentialsGenerate) || can(P.CredentialsResend) || can(P.AdmitCardsGenerate) || can(P.AttendanceScan) || can(P.AttendanceManualOverride) },
     { key: "livecontrol", label: "Live control", show: can(P.TimeExtend) || can(P.AttemptsReopen) || can(P.AttemptsDisqualify) || can(P.IncidentsManage) },
@@ -63,6 +65,7 @@ export function App() {
         {active === "exams" && <ExamsScreen />}
         {active === "questions" && <QuestionBankScreen />}
         {active === "papers" && <PapersScreen />}
+        {active === "students" && <StudentsScreen />}
         {active === "registrations" && <RegistrationsScreen />}
         {active === "operations" && <OperationsScreen />}
         {active === "livecontrol" && <LiveControlScreen />}

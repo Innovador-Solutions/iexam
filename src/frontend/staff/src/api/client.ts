@@ -16,8 +16,16 @@ import type {
   CreateQuestionInput,
   CreateSemesterInput,
   CreateSubjectInput,
+  CreateStudentInput,
+  CreateEnrollmentInput,
   CreateVenueInput,
+  DocExtractionResult,
+  EnrollmentRow,
+  MatricDocType,
   MapSubjectInput,
+  UpdateCampusInput,
+  UpdateInstitutionInput,
+  UpdateVenueInput,
   RoleDto,
   StaffUserDto,
   CreateUserInput,
@@ -195,6 +203,21 @@ export const api = {
   reviewPaper: (versionPublicId: string, action: ReviewAction, comments?: string) =>
     request<void>(`/paper-versions/${versionPublicId}/review`, { method: "POST", body: JSON.stringify({ action, comments }) }),
 
+  // --- Institution data entry: students, enrollments, documents ---
+  createStudent: (body: CreateStudentInput) =>
+    request<{ publicId: string }>("/students", { method: "POST", body: JSON.stringify(body) }),
+  enrollments: () => request<EnrollmentRow[]>("/enrollments"),
+  createEnrollment: (body: CreateEnrollmentInput) =>
+    request<{ publicId: string }>("/enrollments", { method: "POST", body: JSON.stringify(body) }),
+  uploadDocument: (enrollmentPublicId: string, docType: MatricDocType, contentBase64: string, contentType: string) =>
+    request<DocExtractionResult>(`/enrollments/${enrollmentPublicId}/documents`, { method: "POST", body: JSON.stringify({ docType, contentBase64, contentType }) }),
+  verifyEnrollment: (enrollmentPublicId: string, corrections: Record<string, string | null>, discrepancyNotes?: string) =>
+    request<void>(`/enrollments/${enrollmentPublicId}/verify`, { method: "POST", body: JSON.stringify({ corrections, discrepancyNotes }) }),
+  submitEnrollment: (enrollmentPublicId: string) =>
+    request<void>(`/enrollments/${enrollmentPublicId}/submit`, { method: "POST" }),
+  approveEnrollment: (enrollmentPublicId: string) =>
+    request<void>(`/enrollments/${enrollmentPublicId}/approve`, { method: "POST" }),
+
   // --- Registrations ---
   students: () => request<StudentRow[]>("/students"),
   registrations: (examPublicId: string, status?: string) =>
@@ -245,6 +268,18 @@ export const api = {
     request<CampusDto>("/campuses", { method: "POST", body: JSON.stringify(body) }),
   createVenue: (body: CreateVenueInput) =>
     request<VenueRow>("/venues", { method: "POST", body: JSON.stringify(body) }),
+  updateInstitution: (publicId: string, body: UpdateInstitutionInput) =>
+    request<InstitutionDto>(`/institutions/${publicId}`, { method: "PUT", body: JSON.stringify(body) }),
+  setInstitutionStatus: (publicId: string, status: string) =>
+    request<void>(`/institutions/${publicId}/status`, { method: "POST", body: JSON.stringify({ status }) }),
+  updateCampus: (publicId: string, body: UpdateCampusInput) =>
+    request<CampusDto>(`/campuses/${publicId}`, { method: "PUT", body: JSON.stringify(body) }),
+  setCampusStatus: (publicId: string, status: string) =>
+    request<void>(`/campuses/${publicId}/status`, { method: "POST", body: JSON.stringify({ status }) }),
+  updateVenue: (publicId: string, body: UpdateVenueInput) =>
+    request<VenueRow>(`/venues/${publicId}`, { method: "PUT", body: JSON.stringify(body) }),
+  setVenueStatus: (publicId: string, status: string) =>
+    request<void>(`/venues/${publicId}/status`, { method: "POST", body: JSON.stringify({ status }) }),
 
   // --- Audit ---
   audit: (q: AuditQuery) =>

@@ -469,6 +469,68 @@ export interface CampusDto {
   code: string;
   name: string;
   status: string;
+  institutionPublicId: string | null;
+}
+
+// ---- Institution-side data entry: students, enrollments, documents ----
+export type Gender = 0 | 1 | 2; // Male, Female, Other
+export type MatricDocType = 0 | 1; // Marksheet, PassCertificate
+
+export interface CreateStudentInput {
+  institutionPublicId: string;
+  campusPublicId: string;
+  fullName: string;
+  fatherName?: string;
+  dateOfBirth?: string; // yyyy-mm-dd
+  cnic?: string;
+  email?: string;
+  mobile?: string;
+}
+
+export interface EnrollmentRow {
+  publicId: string;
+  enrollmentNo: string;
+  status: string;
+  studentNo: string | null;
+  fullName: string | null;
+  courseLabel: string | null;
+}
+
+export interface CreateEnrollmentInput {
+  studentPublicId: string;
+  courseVersionPublicId: string;
+}
+
+export interface ExtractedField {
+  name: string;
+  value: string | null;
+  confidence: number;
+}
+
+export interface DocExtractionResult {
+  provider: string;
+  modelVersion: string | null;
+  minConfidence: number;
+  fields: ExtractedField[];
+}
+
+// ---- Organization edits ----
+export interface UpdateInstitutionInput {
+  name: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  address?: string;
+}
+
+export interface UpdateCampusInput {
+  name: string;
+  address?: string;
+}
+
+export interface UpdateVenueInput {
+  name: string;
+  capacity?: number;
+  address?: string;
 }
 
 export interface CreateInstitutionInput {

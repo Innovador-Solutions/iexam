@@ -244,3 +244,8 @@ a.btn-link { display: inline-block; text-decoration: none; color: var(--primary)
 .scan-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 .scan-row input { flex: 1; min-width: 220px; }
 .auto-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; }
+
+/* ---- Institution data: document upload ---- */
+label.btn-upload { display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 12px;
+  padding: 5px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); margin-right: 6px; }
+label.btn-upload.disabled { opacity: 0.5; cursor: default; }

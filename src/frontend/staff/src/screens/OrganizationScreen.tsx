@@ -40,6 +40,8 @@ function Institutions({ canManage }: { canManage: boolean }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
 
+  const [editing, setEditing] = useState<InstitutionDto | null>(null);
+
   const load = useCallback(async () => {
     setError(null);
     try {
@@ -68,13 +70,14 @@ function Institutions({ canManage }: { canManage: boolean }) {
       ) : (
         <div className="table-wrap">
           <table className="table compact">
-            <thead><tr><th>Code</th><th>Name</th><th>Status</th></tr></thead>
+            <thead><tr><th>Code</th><th>Name</th><th>Status</th>{canManage && <th></th>}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.publicId}>
                   <td className="strong nowrap">{r.code}</td>
                   <td>{r.name}</td>
                   <td><StatusBadge status={r.status} /></td>
+                  {canManage && <td className="nowrap"><button className="sm" onClick={() => setEditing(r)}>Edit</button></td>}
                 </tr>
               ))}
             </tbody>
@@ -87,6 +90,64 @@ function Institutions({ canManage }: { canManage: boolean }) {
           onDone={(msg) => { setShowCreate(false); setNotice(msg); void load(); }}
         />
       )}
+      {editing && (
+        <EditInstitution
+          institution={editing}
+          onClose={() => setEditing(null)}
+          onDone={(msg) => { setEditing(null); setNotice(msg); void load(); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function EditInstitution({ institution, onClose, onDone }: { institution: InstitutionDto; onClose: () => void; onDone: (msg: string) => void }) {
+  const [name, setName] = useState(institution.name);
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [status, setStatus] = useState(institution.status);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    if (!name.trim()) { setError("Name is required."); return; }
+    setBusy(true); setError(null);
+    try {
+      await api.updateInstitution(institution.publicId, {
+        name: name.trim(),
+        contactEmail: contactEmail.trim() || undefined,
+        contactPhone: contactPhone.trim() || undefined,
+        address: address.trim() || undefined,
+      });
+      if (status !== institution.status) await api.setInstitutionStatus(institution.publicId, status);
+      onDone(`Institution ${institution.code} updated.`);
+    } catch (e) {
+      setError(e instanceof ApiException ? e.message : "Update failed.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true">
+      <div className="modal card">
+        <h2>Edit {institution.code}</h2>
+        <p className="muted small">The institution code is its immutable identity and cannot be changed.</p>
+        {error && <p className="error">{error}</p>}
+        <label className="block"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="block"><span>Contact email</span><input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="leave blank to keep" /></label>
+        <label className="block"><span>Contact phone</span><input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="leave blank to keep" /></label>
+        <label className="block"><span>Address</span><textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} placeholder="leave blank to keep" /></label>
+        <label className="block"><span>Status</span>
+          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+            {["Active", "Suspended", "Closed"].map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+        <div className="modal-actions">
+          <button onClick={onClose}>Cancel</button>
+          <button className="primary" disabled={busy} onClick={() => void submit()}>{busy ? "Saving…" : "Save"}</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -149,6 +210,8 @@ function Campuses({ canManage }: { canManage: boolean }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
 
+  const [editing, setEditing] = useState<CampusDto | null>(null);
+
   const load = useCallback(async () => {
     setError(null);
     try {
@@ -175,13 +238,14 @@ function Campuses({ canManage }: { canManage: boolean }) {
       ) : (
         <div className="table-wrap">
           <table className="table compact">
-            <thead><tr><th>Code</th><th>Name</th><th>Status</th></tr></thead>
+            <thead><tr><th>Code</th><th>Name</th><th>Status</th>{canManage && <th></th>}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.publicId}>
                   <td className="strong nowrap">{r.code}</td>
                   <td>{r.name}</td>
                   <td><StatusBadge status={r.status} /></td>
+                  {canManage && <td className="nowrap"><button className="sm" onClick={() => setEditing(r)}>Edit</button></td>}
                 </tr>
               ))}
             </tbody>
@@ -194,6 +258,54 @@ function Campuses({ canManage }: { canManage: boolean }) {
           onDone={(msg) => { setShowCreate(false); setNotice(msg); void load(); }}
         />
       )}
+      {editing && (
+        <EditCampus
+          campus={editing}
+          onClose={() => setEditing(null)}
+          onDone={(msg) => { setEditing(null); setNotice(msg); void load(); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function EditCampus({ campus, onClose, onDone }: { campus: CampusDto; onClose: () => void; onDone: (msg: string) => void }) {
+  const [name, setName] = useState(campus.name);
+  const [address, setAddress] = useState("");
+  const [status, setStatus] = useState(campus.status);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    if (!name.trim()) { setError("Name is required."); return; }
+    setBusy(true); setError(null);
+    try {
+      await api.updateCampus(campus.publicId, { name: name.trim(), address: address.trim() || undefined });
+      if (status !== campus.status) await api.setCampusStatus(campus.publicId, status);
+      onDone(`Campus ${campus.code} updated.`);
+    } catch (e) {
+      setError(e instanceof ApiException ? e.message : "Update failed.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true">
+      <div className="modal card">
+        <h2>Edit {campus.code}</h2>
+        {error && <p className="error">{error}</p>}
+        <label className="block"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="block"><span>Address</span><textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} placeholder="leave blank to keep" /></label>
+        <label className="block"><span>Status</span>
+          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+            {["Active", "Inactive"].map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+        <div className="modal-actions">
+          <button onClick={onClose}>Cancel</button>
+          <button className="primary" disabled={busy} onClick={() => void submit()}>{busy ? "Saving…" : "Save"}</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -263,6 +375,8 @@ function Venues({ canManage }: { canManage: boolean }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
 
+  const [editing, setEditing] = useState<VenueRow | null>(null);
+
   const load = useCallback(async () => {
     setError(null);
     try {
@@ -289,7 +403,7 @@ function Venues({ canManage }: { canManage: boolean }) {
       ) : (
         <div className="table-wrap">
           <table className="table compact">
-            <thead><tr><th>Code</th><th>Name</th><th className="num">Capacity</th><th>Status</th></tr></thead>
+            <thead><tr><th>Code</th><th>Name</th><th className="num">Capacity</th><th>Status</th>{canManage && <th></th>}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.publicId}>
@@ -297,6 +411,7 @@ function Venues({ canManage }: { canManage: boolean }) {
                   <td>{r.name}</td>
                   <td className="num">{r.capacity ?? "—"}</td>
                   <td><StatusBadge status={r.status} /></td>
+                  {canManage && <td className="nowrap"><button className="sm" onClick={() => setEditing(r)}>Edit</button></td>}
                 </tr>
               ))}
             </tbody>
@@ -309,6 +424,58 @@ function Venues({ canManage }: { canManage: boolean }) {
           onDone={(msg) => { setShowCreate(false); setNotice(msg); void load(); }}
         />
       )}
+      {editing && (
+        <EditVenue
+          venue={editing}
+          onClose={() => setEditing(null)}
+          onDone={(msg) => { setEditing(null); setNotice(msg); void load(); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function EditVenue({ venue, onClose, onDone }: { venue: VenueRow; onClose: () => void; onDone: (msg: string) => void }) {
+  const [name, setName] = useState(venue.name);
+  const [capacity, setCapacity] = useState(venue.capacity != null ? String(venue.capacity) : "");
+  const [address, setAddress] = useState("");
+  const [status, setStatus] = useState(venue.status);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    if (!name.trim()) { setError("Name is required."); return; }
+    const cap = capacity.trim() ? Number(capacity) : undefined;
+    if (cap !== undefined && (!Number.isFinite(cap) || cap < 0)) { setError("Capacity must be a non-negative number."); return; }
+    setBusy(true); setError(null);
+    try {
+      await api.updateVenue(venue.publicId, { name: name.trim(), capacity: cap, address: address.trim() || undefined });
+      if (status !== venue.status) await api.setVenueStatus(venue.publicId, status);
+      onDone(`Venue ${venue.code} updated.`);
+    } catch (e) {
+      setError(e instanceof ApiException ? e.message : "Update failed.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true">
+      <div className="modal card">
+        <h2>Edit {venue.code}</h2>
+        {error && <p className="error">{error}</p>}
+        <label className="block"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label className="block"><span>Capacity</span><input type="number" min={0} value={capacity} onChange={(e) => setCapacity(e.target.value)} /></label>
+        <label className="block"><span>Address</span><textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} placeholder="leave blank to keep" /></label>
+        <label className="block"><span>Status</span>
+          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+            {["Active", "Inactive"].map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+        <div className="modal-actions">
+          <button onClick={onClose}>Cancel</button>
+          <button className="primary" disabled={busy} onClick={() => void submit()}>{busy ? "Saving…" : "Save"}</button>
+        </div>
+      </div>
     </div>
   );
 }

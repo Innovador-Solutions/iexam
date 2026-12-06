@@ -39,4 +39,9 @@ export const P = {
   AttemptsReopen: "attempts.reopen",
   AttemptsDisqualify: "attempts.disqualify",
   IncidentsManage: "incidents.manage",
+  EnrollmentsCreate: "enrollments.create",
+  EnrollmentsSubmit: "enrollments.submit",
+  EnrollmentsApprove: "enrollments.approve",
+  DocumentsUpload: "documents.upload",
+  AcademicMasterVerify: "academic.master.verify",
 } as const;
