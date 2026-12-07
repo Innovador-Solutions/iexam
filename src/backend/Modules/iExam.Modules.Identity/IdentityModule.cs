@@ -38,6 +38,7 @@ public static class IdentityModule
 
         services.AddSingleton<IPasswordHasher<PlatformAdmin>, PasswordHasher<PlatformAdmin>>();
         services.AddSingleton<Application.MfaTicketService>();
+        services.AddSingleton<Application.PlatformLoginTicketService>();
         services.AddScoped<UserAuthorizationService>();
         services.AddScoped<DatabaseSeeder>();
 
