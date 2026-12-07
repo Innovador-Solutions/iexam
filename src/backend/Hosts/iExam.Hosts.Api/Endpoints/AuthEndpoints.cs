@@ -2,14 +2,11 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
 using iExam.Infrastructure.Identity;
-using iExam.Infrastructure.Persistence;
 using iExam.Modules.Identity.Application;
 using iExam.Modules.Identity.Authorization;
 using iExam.Web.Security;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace iExam.Hosts.Api.Endpoints;
 
@@ -17,7 +14,6 @@ public sealed record StaffLoginRequest(string UserName, string Password);
 public sealed record MfaVerifyRequest(string Ticket, string Code);
 public sealed record MfaSetupRequest(string Ticket);
 public sealed record MfaEnableRequest(string Ticket, string Code);
-public sealed record ConsoleLoginRequest(string UserName, string Password);
 
 public static class AuthEndpoints
 {
@@ -176,31 +172,7 @@ public static class AuthEndpoints
             });
         }).RequireAuthorization();
 
-        // --- Separate Super Admin console sign-in (separate store + scheme). ---
-        var console = app.MapGroup("/api/console/auth");
-        console.MapPost("/login", async (
-            ConsoleLoginRequest request, AppDbContext db, IPasswordHasher<PlatformAdmin> hasher, HttpContext http) =>
-        {
-            var admin = await db.PlatformAdmins.FirstOrDefaultAsync(a => a.UserName == request.UserName);
-            if (admin is null || admin.Status != PlatformAdminStatus.Active
-                || hasher.VerifyHashedPassword(admin, admin.PasswordHash ?? string.Empty, request.Password)
-                    == PasswordVerificationResult.Failed)
-            {
-                return Results.Problem("Invalid credentials.", statusCode: StatusCodes.Status401Unauthorized);
-            }
-
-            // NOTE: Super Admin MFA (its own AuthenticatorKey/MfaEnabled fields) is enforced with the Super
-            // Admin SPA; the staff console MFA flow above is the reference pattern.
-            var identity = new ClaimsIdentity(
-            [
-                new Claim(ClaimTypes.NameIdentifier, admin.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-                new Claim(ClaimTypes.Name, admin.UserName),
-                new Claim("iexam:platform", "1"),
-            ], AuthSchemes.PlatformAdmin);
-            await http.SignInAsync(AuthSchemes.PlatformAdmin, new ClaimsPrincipal(identity),
-                new AuthenticationProperties { IsPersistent = false });
-            return Results.NoContent();
-        }).RequireRateLimiting(RateLimiting.LoginPolicy);
+        // The Super Admin (platform) console sign-in lives in ConsoleEndpoints — its own scheme, mandatory MFA.
     }
 
     private static async Task SignInStaffAsync(HttpContext http, UserManager<AppUser> users, UserAuthorizationService authz, AppUser user)

@@ -7,6 +7,12 @@ using Microsoft.AspNetCore.Http;
 
 namespace iExam.Web.Context;
 
+/// <summary>Claim issued to a Super Admin (platform console) principal at sign-in; see AuthEndpoints.</summary>
+internal static class PlatformPrincipal
+{
+    public const string Claim = "iexam:platform";
+}
+
 /// <summary>
 /// Builds the request's <see cref="ITenantContext"/> from the authenticated principal's claims — issued
 /// server-side at sign-in — so tenant scope can never be forged by the client.
@@ -35,7 +41,11 @@ public sealed class HttpTenantContext : ITenantContext
             return (false, institutions, campuses, null);
         }
 
-        var board = user.HasClaim(AuthorizationClaims.BoardScope, "1");
+        // A Super Admin (platform console) sits above all tenants: it carries no institution claims, so it
+        // resolves as board scope for data access. This satisfies both the EF global query filters and the
+        // SQL RLS predicate (is_board = 1), letting the console read/write across every tenant. Its actor
+        // type is still Platform (see HttpExecutionContext) so the audit trail records who really acted.
+        var board = user.HasClaim(AuthorizationClaims.BoardScope, "1") || user.HasClaim(PlatformPrincipal.Claim, "1");
         foreach (var c in user.FindAll(AuthorizationClaims.Institution))
         {
             if (long.TryParse(c.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
@@ -71,7 +81,9 @@ public sealed class HttpExecutionContext(IHttpContextAccessor accessor) : IExecu
         ? id
         : null;
 
-    public ActorType ActorType => User?.Identity is { IsAuthenticated: true } ? ActorType.Staff : ActorType.System;
+    public ActorType ActorType => User?.Identity is { IsAuthenticated: true }
+        ? (User.HasClaim(PlatformPrincipal.Claim, "1") ? ActorType.Platform : ActorType.Staff)
+        : ActorType.System;
     public string? ActorRole => User?.FindFirstValue(AuthorizationClaims.PrimaryRole);
 
     public long? InstitutionId => long.TryParse(

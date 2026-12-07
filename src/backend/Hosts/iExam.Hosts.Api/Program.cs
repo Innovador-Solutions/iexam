@@ -72,6 +72,7 @@ app.MapOpenApi();
 app.MapScalarApiReference();
 
 app.MapAuthEndpoints();
+app.MapConsoleEndpoints();
 app.MapIdentityManagementEndpoints();
 app.MapOrganizationEndpoints();
 app.MapAcademicEndpoints();
