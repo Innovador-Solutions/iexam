@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using iExam.Infrastructure.Execution;
 using iExam.Infrastructure.Persistence;
@@ -58,21 +55,8 @@ public sealed class AuditWriter(AppDbContext context, IExecutionContext executio
             PrevHash = prevHash
         };
 
-        entry.Hash = ComputeHash(entry);
+        entry.Hash = AuditIntegrity.Compute(entry);
         _lastHashThisUnitOfWork = entry.Hash;
         context.AuditLog.Add(entry);
-    }
-
-    private static string ComputeHash(AuditLogEntry e)
-    {
-        var canonical = string.Join('\u001f',
-            e.OccurredAtUtc.UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
-            e.ActorType, e.ActorId?.ToString(CultureInfo.InvariantCulture), e.ActorRole,
-            e.InstitutionId?.ToString(CultureInfo.InvariantCulture),
-            e.Action, e.EntityType, e.EntityPublicId, e.BeforeJson, e.AfterJson, e.Reason,
-            e.CorrelationId, e.PrevHash);
-
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(canonical));
-        return Convert.ToHexStringLower(bytes);
     }
 }
